@@ -125,7 +125,9 @@ public class SellerItemManagementController {
         descriptionArea.setText(item.getDescription());
 
         setFormDisabled(row.locked());
-        messageLabel.setText(row.locked() ? "Item đã gán vào Auction nên không thể sửa/xóa." : "");
+        messageLabel.setText(row.locked()
+                ? "This item is assigned to an auction and cannot be edited or deleted."
+                : "");
     }
 
     @FXML
@@ -136,19 +138,19 @@ public class SellerItemManagementController {
         }
         Double price = parsePrice();
         if (price == null) {
-            messageLabel.setText("Giá khởi điểm phải là số lớn hơn 0.");
+            messageLabel.setText("Starting price must be a number greater than 0.");
             return;
         }
         String type = typeComboBox.getValue();
         String name = nameField.getText().trim();
         String description = descriptionArea.getText().trim();
         if (type == null || name.isBlank()) {
-            messageLabel.setText("Vui lòng nhập đủ loại và tên sản phẩm.");
+            messageLabel.setText("Please enter both item category and name.");
             return;
         }
 
         UpdateItemRequest request = new UpdateItemRequest(row.item().getId(), type, name, description, price);
-        sendRequest(request, "Cập nhật Item thành công.");
+        sendRequest(request, "Item updated successfully.");
     }
 
     @FXML
@@ -159,13 +161,13 @@ public class SellerItemManagementController {
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         DialogStyleUtil.styleAlert(confirm);
-        confirm.setTitle("Xóa Item");
+        confirm.setTitle("Delete Item");
         confirm.setHeaderText(null);
-        confirm.setContentText("Xóa Item #" + row.item().getId() + "?");
+        confirm.setContentText("Delete Item #" + row.item().getId() + "?");
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
-        sendRequest(new DeleteItemRequest(row.item().getId()), "Xóa Item thành công.");
+        sendRequest(new DeleteItemRequest(row.item().getId()), "Item deleted successfully.");
     }
 
     @FXML
@@ -175,7 +177,7 @@ public class SellerItemManagementController {
 
     private void sendRequest(Object request, String successMessage) {
         if (client == null || !client.isConnected()) {
-            messageLabel.setText("Không kết nối được Server.");
+            messageLabel.setText("Unable to connect to the server.");
             return;
         }
         setBusy(true);
@@ -188,9 +190,9 @@ public class SellerItemManagementController {
                     onChangedCallback.run();
                 }
             } else if (response instanceof ErrorResponse error) {
-                messageLabel.setText("Lỗi: " + error.message());
+                messageLabel.setText("Error: " + error.message());
             } else {
-                messageLabel.setText("Phản hồi Server không hợp lệ.");
+                messageLabel.setText("Invalid server response.");
             }
         }), TIMEOUT_SECONDS);
     }
@@ -314,7 +316,7 @@ public class SellerItemManagementController {
         }
 
         public SimpleStringProperty lockProperty() {
-            return new SimpleStringProperty(locked ? "Đã gán Auction" : "Có thể sửa/xóa");
+            return new SimpleStringProperty(locked ? "Assigned to Auction" : "Editable");
         }
     }
 }

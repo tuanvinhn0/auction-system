@@ -44,7 +44,7 @@ class LoginControllerTest {
             invoke(controller, "handleLogin", new Object[] {null});
 
             assertEquals(
-                    "Vui lòng nhập đầy đủ tài khoản và mật khẩu!",
+                    "Please enter both username and password!",
                     message(controller).getText()
             );
         });
@@ -61,7 +61,7 @@ class LoginControllerTest {
 
             invoke(controller, "handleLogin", new Object[] {null});
 
-            assertEquals("Không thể kết nối Server!", message(controller).getText());
+            assertEquals("Unable to connect to the server!", message(controller).getText());
         });
     }
 
@@ -70,11 +70,11 @@ class LoginControllerTest {
         runOnFxThread(() -> {
             LoginController controller = newController();
 
-            invoke(controller, "handleLoginResponse", null, new ErrorResponse("sai tài khoản"));
-            assertEquals("sai tài khoản", message(controller).getText());
+            invoke(controller, "handleLoginResponse", null, new ErrorResponse("invalid credentials"));
+            assertEquals("invalid credentials", message(controller).getText());
 
             invoke(controller, "handleLoginResponse", null, new Object());
-            assertEquals("Phản hồi đăng nhập không hợp lệ!", message(controller).getText());
+            assertEquals("Invalid login response!", message(controller).getText());
         });
     }
 

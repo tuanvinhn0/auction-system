@@ -149,7 +149,7 @@ public class Client {
 
     public void sendRequestWithTimeout(Object request, Consumer<Object> callback, int timeoutSeconds) {
         if (!isConnected()) {
-            callback.accept(new ErrorResponse("Không thể kết nối đến Server"));
+            callback.accept(new ErrorResponse("Unable to connect to the server"));
             return;
         }
 
@@ -159,7 +159,7 @@ public class Client {
 
         scheduler.schedule(() -> {
             if (pending.completed.compareAndSet(false, true)) {
-                callback.accept(new ErrorResponse("Server không phản hồi sau " + timeoutSeconds + " giây"));
+                callback.accept(new ErrorResponse("Server did not respond after " + timeoutSeconds + " seconds"));
             }
         }, timeoutSeconds, TimeUnit.SECONDS);
     }

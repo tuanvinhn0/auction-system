@@ -52,27 +52,27 @@ public class CreateItemDialogController {
         String priceText = priceField.getText().trim();
 
         if (name.isEmpty()) {
-            errorLabel.setText("Vui lòng nhập tên sản phẩm!");
+            errorLabel.setText("Please enter an item name!");
             return;
         }
         if (category == null || category.isEmpty()) {
-            errorLabel.setText("Vui lòng chọn danh mục sản phẩm!");
+            errorLabel.setText("Please select an item category!");
             return;
         }
         if (priceText.isEmpty()) {
-            errorLabel.setText("Vui lòng chọn giá khởi điểm!");
+            errorLabel.setText("Please enter a starting price!");
             return;
         }
 
         try {
             double price = Double.parseDouble(priceText);
             if (price <= 0) {
-                errorLabel.setText("Giá khởi điểm phải lớn hơn 0!");
+                errorLabel.setText("Starting price must be greater than 0!");
                 return;
             }
 
             if (client == null || !client.isConnected()) {
-                errorLabel.setText("Lỗi kết nối Server!");
+                errorLabel.setText("Server connection error!");
                 return;
             }
 
@@ -81,7 +81,7 @@ public class CreateItemDialogController {
                 Platform.runLater(() -> handleCreateItemResponse(response));
             }, TIMEOUT_SECONDS);
         } catch (NumberFormatException e) {
-            errorLabel.setText("Giá phải là một số!");
+            errorLabel.setText("Price must be a valid number!");
         }
     }
 
@@ -92,9 +92,9 @@ public class CreateItemDialogController {
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             DialogStyleUtil.styleAlert(alert);
-            alert.setTitle("Thành công");
+            alert.setTitle("Success");
             alert.setHeaderText(null);
-            alert.setContentText("Sản phẩm đã được tạo thành công! ID: " + item.getId());
+            alert.setContentText("Item created successfully! ID: " + item.getId());
             alert.showAndWait();
 
             if (onSuccessCallback != null) {
@@ -102,9 +102,9 @@ public class CreateItemDialogController {
             }
             closeDialog();
         } else if (response instanceof ErrorResponse error) {
-            errorLabel.setText("Lỗi: " + error.message());
+            errorLabel.setText("Error: " + error.message());
         } else {
-            errorLabel.setText("Phản hồi tạo sản phẩm không hợp lệ!");
+            errorLabel.setText("Invalid create-item response!");
         }
     }
 

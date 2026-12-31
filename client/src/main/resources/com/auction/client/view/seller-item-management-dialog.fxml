@@ -17,7 +17,7 @@
       <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
    </padding>
    <children>
-      <Label styleClass="section-title" text="Chỉnh sửa sản phẩm" />
+      <Label styleClass="section-title" text="Edit Item" />
       <GridPane hgap="12.0" vgap="14.0">
          <columnConstraints>
             <ColumnConstraints halignment="RIGHT" minWidth="100.0" prefWidth="110.0" />
@@ -31,26 +31,26 @@
             <RowConstraints minHeight="10.0" prefHeight="26.0" vgrow="SOMETIMES" />
          </rowConstraints>
          <children>
-            <Label styleClass="detail-label" text="Loại:" />
+            <Label styleClass="detail-label" text="Category:" />
             <ComboBox fx:id="typeComboBox" prefHeight="40.0" prefWidth="220.0" styleClass="dashboard-combo" GridPane.columnIndex="1" />
 
-            <Label styleClass="detail-label" text="Tên:" GridPane.rowIndex="1" />
-            <TextField fx:id="nameField" prefHeight="40.0" promptText="Nhập tên sản phẩm" styleClass="dashboard-input" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label styleClass="detail-label" text="Name:" GridPane.rowIndex="1" />
+            <TextField fx:id="nameField" prefHeight="40.0" promptText="Enter item name" styleClass="dashboard-input" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-            <Label styleClass="detail-label" text="Giá:" GridPane.rowIndex="2" />
-            <TextField fx:id="priceField" prefHeight="40.0" promptText="Nhập giá khởi điểm" styleClass="dashboard-input" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label styleClass="detail-label" text="Price:" GridPane.rowIndex="2" />
+            <TextField fx:id="priceField" prefHeight="40.0" promptText="Enter starting price" styleClass="dashboard-input" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-            <Label styleClass="detail-label" text="Mô tả:" GridPane.rowIndex="3" />
-            <TextArea fx:id="descriptionArea" prefHeight="110.0" prefRowCount="4" promptText="Nhập mô tả sản phẩm" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label styleClass="detail-label" text="Description:" GridPane.rowIndex="3" />
+            <TextArea fx:id="descriptionArea" prefHeight="110.0" prefRowCount="4" promptText="Enter item description" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
             <Label fx:id="messageLabel" styleClass="detail-label" textFill="#ff6b6b" GridPane.columnIndex="1" GridPane.rowIndex="4" />
          </children>
       </GridPane>
       <HBox alignment="CENTER_RIGHT" spacing="12.0">
          <children>
-            <Button mnemonicParsing="false" onAction="#handleClose" styleClass="button-secondary" text="Đóng" />
-            <Button fx:id="deleteButton" mnemonicParsing="false" onAction="#handleDelete" styleClass="button-danger" text="Xóa" />
-            <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave" styleClass="button-primary" text="Lưu thay đổi" />
+            <Button mnemonicParsing="false" onAction="#handleClose" styleClass="button-secondary" text="Close" />
+            <Button fx:id="deleteButton" mnemonicParsing="false" onAction="#handleDelete" styleClass="button-danger" text="Delete" />
+            <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave" styleClass="button-primary" text="Save Changes" />
          </children>
       </HBox>
    </children>

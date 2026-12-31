@@ -21,20 +21,20 @@ public final class AppConstant {
     public static final double MIN_BID_AMOUNT = 0.0;
 
     // ================= ERROR MESSAGE =================
-    public static final String ERR_USER_NULL = "User không hợp lệ";
-    public static final String ERR_USERNAME_EMPTY = "Username rỗng";
-    public static final String ERR_PASSWORD_INVALID = "Password không hợp lệ";
-    public static final String ERR_EMAIL_INVALID = "Email không hợp lệ";
+    public static final String ERR_USER_NULL = "User cannot be null";
+    public static final String ERR_USERNAME_EMPTY = "Username is empty";
+    public static final String ERR_PASSWORD_INVALID = "Invalid password";
+    public static final String ERR_EMAIL_INVALID = "Invalid email";
 
-    public static final String ERR_ITEM_NULL = "Item không hợp lệ";
-    public static final String ERR_ITEM_NAME_EMPTY = "Tên sản phẩm rỗng";
-    public static final String ERR_ITEM_PRICE_INVALID = "Giá không hợp lệ";
+    public static final String ERR_ITEM_NULL = "Invalid item";
+    public static final String ERR_ITEM_NAME_EMPTY = "Item name is empty";
+    public static final String ERR_ITEM_PRICE_INVALID = "Invalid price";
 
-    public static final String ERR_BID_NULL = "Bid không hợp lệ";
-    public static final String ERR_BID_AMOUNT_INVALID = "Số tiền bid không hợp lệ";
+    public static final String ERR_BID_NULL = "Invalid bid";
+    public static final String ERR_BID_AMOUNT_INVALID = "Invalid bid amount";
 
-    public static final String ERR_AUCTION_NULL = "Auction không hợp lệ";
-    public static final String ERR_AUCTION_TIME_INVALID = "Thời gian auction không hợp lệ";
+    public static final String ERR_AUCTION_NULL = "Invalid auction";
+    public static final String ERR_AUCTION_TIME_INVALID = "Invalid auction time";
 
     // ================= STATUS =================
     public static final boolean AUCTION_ACTIVE = true;
@@ -45,7 +45,7 @@ public final class AppConstant {
 
     // ================= PRIVATE CONSTRUCTOR =================
     private AppConstant() {
-        // tránh tạo object
+        // Prevent instantiation
     }
 
     // ================= ANTI_SNIPING =================

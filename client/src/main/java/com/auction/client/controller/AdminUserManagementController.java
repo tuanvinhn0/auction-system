@@ -60,7 +60,7 @@ public class AdminUserManagementController {
                     toggleBanButton.setDisable(true);
                 } else {
                     toggleBanButton.setDisable(false);
-                    toggleBanButton.setText(newVal.isBanned() ? "Mở khóa" : "Khóa tài khoản");
+                    toggleBanButton.setText(newVal.isBanned() ? "Unban" : "Ban Account");
                 }
             }
         });
@@ -70,7 +70,7 @@ public class AdminUserManagementController {
 
     private void loadUsers() {
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
 
@@ -83,9 +83,9 @@ public class AdminUserManagementController {
         if (response instanceof GetUsersResponse getUsersResponse) {
             updateTable(getUsersResponse.users());
         } else if (response instanceof ErrorResponse error) {
-            showError("Lỗi tải người dùng: " + error.message());
+            showError("Failed to load users: " + error.message());
         } else {
-            showError("Phản hồi không hợp lệ!");
+            showError("Invalid server response!");
         }
     }
 
@@ -101,7 +101,7 @@ public class AdminUserManagementController {
     private void handleToggleBan(ActionEvent event) {
         UserRow selected = userTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showError("Vui lòng chọn một người dùng!");
+            showError("Please select a user!");
             return;
         }
 
@@ -111,15 +111,15 @@ public class AdminUserManagementController {
                 if (response instanceof SuccessResponse) {
                     Alert alert = new Alert(Alert.AlertType.INFORMATION);
                     DialogStyleUtil.styleAlert(alert);
-                    alert.setTitle("Thành công");
+                    alert.setTitle("Success");
                     alert.setHeaderText(null);
-                    alert.setContentText("Đã cập nhật trạng thái người dùng thành công!");
+                    alert.setContentText("User status updated successfully!");
                     alert.showAndWait();
                     loadUsers();
                 } else if (response instanceof ErrorResponse error) {
-                    showError("Lỗi: " + error.message());
+                    showError("Error: " + error.message());
                 } else {
-                    showError("Phản hồi không hợp lệ!");
+                    showError("Invalid server response!");
                 }
             });
         }, TIMEOUT_SECONDS);
@@ -134,7 +134,7 @@ public class AdminUserManagementController {
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         DialogStyleUtil.styleAlert(alert);
-        alert.setTitle("Lỗi");
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
@@ -167,8 +167,8 @@ public class AdminUserManagementController {
 
     private String statusStyleClass(String status) {
         return switch (status) {
-            case "Hoạt động" -> "status-running";
-            case "Bị khóa" -> "status-canceled";
+            case "Active" -> "status-running";
+            case "Banned" -> "status-canceled";
             default -> "status-unknown";
         };
     }
@@ -191,7 +191,7 @@ public class AdminUserManagementController {
             this.username = new SimpleStringProperty(user.username());
             this.email = new SimpleStringProperty(user.email());
             this.role = new SimpleStringProperty(user.role());
-            this.status = new SimpleStringProperty(user.banned() ? "Bị khóa" : "Hoạt động");
+            this.status = new SimpleStringProperty(user.banned() ? "Banned" : "Active");
         }
 
         public SimpleStringProperty idProperty() {

@@ -109,7 +109,7 @@ class SellerItemManagementControllerTest {
             Label messageLabel = (Label) getField(controller, "messageLabel");
             assertTrue(((TextField) getField(controller, "nameField")).isDisable());
             assertTrue(((Button) getField(controller, "saveButton")).isDisable());
-            assertTrue(messageLabel.getText().contains("không thể sửa/xóa"));
+            assertTrue(messageLabel.getText().contains("cannot be edited or deleted"));
         });
     }
 

@@ -124,8 +124,7 @@ class RealServerMultiClientE2ETest {
 
     ErrorResponse errorResponse = assertInstanceOf(ErrorResponse.class, secondLoginResponse);
     assertNotNull(errorResponse.message());
-    assertTrue(errorResponse.message().toLowerCase().contains("đăng nhập")
-        || errorResponse.message().toLowerCase().contains("phiên")
+    assertTrue(errorResponse.message().toLowerCase().contains("logged in")
         || errorResponse.message().toLowerCase().contains("session"));
   }
 
@@ -195,7 +194,7 @@ class RealServerMultiClientE2ETest {
     while (server.getLocalPort() == 0 && System.nanoTime() < deadline) {
       Thread.onSpinWait();
     }
-    assertTrue(server.getLocalPort() > 0, "Server phải bind port trước khi client kết nối");
+    assertTrue(server.getLocalPort() > 0, "Server must bind a port before clients connect");
   }
 
   private static class TestClient implements AutoCloseable {
@@ -222,7 +221,7 @@ class RealServerMultiClientE2ETest {
         out.flush();
       }
       Object response = responses.poll(3, TimeUnit.SECONDS);
-      assertTrue(response != null, "Client phải nhận response cho " + request.getClass().getSimpleName());
+      assertTrue(response != null, "Client must receive a response for " + request.getClass().getSimpleName());
       return response;
     }
 
@@ -233,7 +232,7 @@ class RealServerMultiClientE2ETest {
 
     BidUpdateResponse takeUpdate() throws Exception {
       BidUpdateResponse update = updates.poll(3, TimeUnit.SECONDS);
-      assertTrue(update != null, "Client phải nhận BidUpdateResponse");
+      assertTrue(update != null, "Client must receive BidUpdateResponse");
       return update;
     }
 

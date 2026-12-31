@@ -24,10 +24,10 @@ public final class MoneyFormatter {
 
     public static String formatCompactVnd(double amount) {
         if (amount >= ONE_BILLION) {
-            return formatCompact(amount / ONE_BILLION) + " tỷ";
+            return formatCompact(amount / ONE_BILLION) + "B VND";
         }
         if (amount >= ONE_MILLION) {
-            return formatCompact(amount / ONE_MILLION) + " triệu";
+            return formatCompact(amount / ONE_MILLION) + "M VND";
         }
         return formatVnd(amount);
     }

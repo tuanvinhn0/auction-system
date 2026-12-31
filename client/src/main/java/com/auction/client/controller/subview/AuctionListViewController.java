@@ -76,7 +76,7 @@ public class AuctionListViewController {
     }
 
     public void onEnter(UserContext userContext, RoleCapabilities capabilities, AuctionListViewModel viewModel) {
-        titleLabel.setText("Danh sách phiên đấu giá");
+        titleLabel.setText("Auctions");
         deleteAuctionButton.setVisible(capabilities.canDeleteAuction());
         deleteAuctionButton.setManaged(capabilities.canDeleteAuction());
         render(viewModel);

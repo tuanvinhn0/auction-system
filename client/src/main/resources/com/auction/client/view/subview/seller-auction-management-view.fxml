@@ -21,10 +21,10 @@
                 <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
             </padding>
             <children>
-                <Label styleClass="subview-title" text="Quản lý Auction" />
+                <Label styleClass="subview-title" text="Manage Auctions" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="editAuctionButton" minWidth="108.0" mnemonicParsing="false" onAction="#handleEditAuction" styleClass="button-secondary" text="Chỉnh sửa" />
-                <Button minWidth="108.0" mnemonicParsing="false" onAction="#handleCreateAuction" styleClass="button-primary" text="Tạo mới" />
+                <Button fx:id="editAuctionButton" minWidth="108.0" mnemonicParsing="false" onAction="#handleEditAuction" styleClass="button-secondary" text="Edit" />
+                <Button minWidth="108.0" mnemonicParsing="false" onAction="#handleCreateAuction" styleClass="button-primary" text="Create New" />
             </children>
         </HBox>
         <VBox spacing="10.0" styleClass="dashboard-panel" VBox.vgrow="ALWAYS">
@@ -35,10 +35,10 @@
                 <TableView fx:id="auctionTable" styleClass="dashboard-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="idColumn" prefWidth="70.0" styleClass="column-id-center" text="ID" />
-                        <TableColumn fx:id="itemColumn" prefWidth="220.0" styleClass="column-name-left" text="Sản phẩm" />
-                        <TableColumn fx:id="priceColumn" prefWidth="150.0" styleClass="column-money-right" text="Giá hiện tại" />
-                        <TableColumn fx:id="timeColumn" prefWidth="175.0" styleClass="column-time-center" text="Thời gian kết thúc" />
-                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="Trạng thái" />
+                        <TableColumn fx:id="itemColumn" prefWidth="220.0" styleClass="column-name-left" text="Item" />
+                        <TableColumn fx:id="priceColumn" prefWidth="150.0" styleClass="column-money-right" text="Current Price" />
+                        <TableColumn fx:id="timeColumn" prefWidth="175.0" styleClass="column-time-center" text="End Time" />
+                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="Status" />
                     </columns>
                 </TableView>
             </children>

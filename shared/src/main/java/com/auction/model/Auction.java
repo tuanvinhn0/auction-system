@@ -96,13 +96,13 @@ public class Auction implements Serializable {
 
         if (highestBid == null) {
             if (bid.getAmount() < startingPrice) {
-                throw new InvalidBidException("Giá đặt tối thiểu là " + startingPrice);
+                throw new InvalidBidException("Minimum bid is " + startingPrice);
             }
         } else {
             double currentMax = highestBid.getAmount();
             double minimumBid = currentMax + minStep;
             if (bid.getAmount() <= currentMax || bid.getAmount() < minimumBid) {
-                throw new InvalidBidException("Giá đặt tối thiểu là " + minimumBid);
+                throw new InvalidBidException("Minimum bid is " + minimumBid);
             }
         }
 
@@ -201,7 +201,7 @@ public class Auction implements Serializable {
         return Objects.hash(id);
     }
 
-    //close cho Auction
+    // Close the auction
     public synchronized void close() {
         if (status == AuctionStatus.CANCELED
                 || status == AuctionStatus.FINISHED

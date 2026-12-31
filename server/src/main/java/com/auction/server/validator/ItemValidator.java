@@ -60,7 +60,7 @@ public final class ItemValidator {
 
         if (type == null || type.isBlank()) {
             throw new ValidationException(
-                "Phải phân loại sản phẩm!"
+                "Item category is required"
             );
         }
 
@@ -72,7 +72,7 @@ public final class ItemValidator {
 
             default:
                 throw new ValidationException(
-                    "Loại sản phẩm không hợp lệ: " + type
+                    "Invalid item type: " + type
                 );
         }
     }
@@ -81,7 +81,7 @@ public final class ItemValidator {
 
         if (name == null || name.isBlank()) {
             throw new ValidationException(
-                "Tên sản phẩm không được để trống!"
+                "Item name cannot be empty"
             );
         }
     }
@@ -90,7 +90,7 @@ public final class ItemValidator {
 
         if (price <= 0) {
             throw new ValidationException(
-                "Giá khởi điểm phải lớn hơn 0!"
+                "Starting price must be greater than 0"
             );
         }
     }

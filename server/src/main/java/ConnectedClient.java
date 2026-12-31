@@ -109,7 +109,7 @@ public class ConnectedClient implements AuctionObserver {
             throw new SecurityException("Authentication required");
         }
         if (currentUser.isBanned()) {
-            throw new SecurityException("Tài khoản của bạn đã bị khóa.");
+            throw new SecurityException("Your account has been banned.");
         }
         if (!role.equals(currentUser.getRole())) {
             throw new SecurityException("Unauthorized: Requires " + role + " role");
@@ -121,7 +121,7 @@ public class ConnectedClient implements AuctionObserver {
             throw new SecurityException("Authentication required");
         }
         if (currentUser.isBanned()) {
-            throw new SecurityException("Tài khoản của bạn đã bị khóa.");
+            throw new SecurityException("Your account has been banned.");
         }
         String currentRole = currentUser.getRole();
         for (String role : roles) {
@@ -393,8 +393,8 @@ public class ConnectedClient implements AuctionObserver {
             ConnectedClient bannedClient = ACTIVE_CLIENTS.get(request.getUserId());
             if (bannedClient != null) {
                 bannedClient.onNotification(
-                        "Tài khoản bị khóa",
-                        "Tài khoản của bạn đã bị khóa. Phiên đăng nhập sẽ bị chấm dứt.", true);
+                        "Account Banned",
+                        "Your account has been banned. Your session will be terminated.", true);
             }
         }
 
@@ -489,7 +489,7 @@ public class ConnectedClient implements AuctionObserver {
         if (request.getMaxAmount() <= 0) {
             AutoBidManager.getInstance().removeAutoBid(request.getAuctionId(), currentUser.getId());
             try {
-                sendResponse(new SuccessResponse("Đã tắt Auto-bid"));
+                sendResponse(new SuccessResponse("Auto-bid disabled"));
             } catch (IOException e) {
                 System.out.println("Failed to send SetAutoBid response");
             }
@@ -517,10 +517,10 @@ public class ConnectedClient implements AuctionObserver {
 
         try {
             if (stillActive) {
-                String msg = "Auto-bid đã được thiết lập thành công: Tối đa " + request.getMaxAmount() + " VND";
+                String msg = "Auto-bid configured successfully: Max " + request.getMaxAmount() + " VND";
                 sendResponse(new SuccessResponse(msg));
             } else {
-                // Ngay cả khi bị outbid tức thì, gửi mã đặc biệt để Client không hiện Alert thừa
+                // Even if outbid immediately, send a sentinel code so the client avoids duplicate alerts
                 sendResponse(new SuccessResponse("OUTBID_IMMEDIATELY"));
             }
         } catch (IOException e) {
@@ -568,7 +568,7 @@ public class ConnectedClient implements AuctionObserver {
             try {
                 sendResponse(new AutoBidOutbidResponse(auctionId, currentPrice, nextBidAmount, maxAmount, isLeader));
             } catch (IOException e) {
-                System.out.println("Lỗi khi gửi thông báo Outbid cho Client " + clientId);
+                System.out.println("Error sending outbid notification to Client " + clientId);
             }
         }
     }
@@ -610,7 +610,7 @@ public class ConnectedClient implements AuctionObserver {
         try {
             auctionService.removeObserver(this);
             releaseCurrentUserSession();
-            // Cần đóng Stream trước, Socket sau để tránh rò rỉ bộ nhớ hoặc SocketException
+            // Close streams before the socket to avoid resource leaks or SocketException
             if (out != null) {
                 out.close();
             }

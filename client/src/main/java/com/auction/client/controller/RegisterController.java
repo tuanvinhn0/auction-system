@@ -71,22 +71,22 @@ public class RegisterController {
         String role = resolveSelectedRole();
 
         if (username.isEmpty() || password.isEmpty() || role == null) {
-            showMessage("Vui lòng nhập đầy đủ thông tin!", MESSAGE_ERROR_CLASS);
+            showMessage("Please fill in all required fields!", MESSAGE_ERROR_CLASS);
             return;
         }
         if (!password.equals(confirmPassword)) {
-            showMessage("Mật khẩu xác nhận không khớp!", MESSAGE_ERROR_CLASS);
+            showMessage("Password confirmation does not match!", MESSAGE_ERROR_CLASS);
             return;
         }
 
         Client client = MainApp.getGlobalClient();
         if (client == null || !client.isConnected()) {
-            showMessage("Lỗi kết nối: Server không khả dụng.", MESSAGE_ERROR_CLASS);
+            showMessage("Connection error: Server is unavailable.", MESSAGE_ERROR_CLASS);
             return;
         }
 
         setButtonsDisabled(true);
-        showMessage("Đang đăng ký...", MESSAGE_INFO_CLASS);
+        showMessage("Registering...", MESSAGE_INFO_CLASS);
 
         RegisterRequest request = new RegisterRequest(
                 username,
@@ -104,12 +104,12 @@ public class RegisterController {
     private void handleRegisterResponse(String username, String role, Object response) {
         setButtonsDisabled(false);
         if (response instanceof SuccessResponse success) {
-            showMessage(success.message() + ". Hãy quay lại để đăng nhập.", MESSAGE_SUCCESS_CLASS);
+            showMessage(success.message() + ". Please go back to sign in.", MESSAGE_SUCCESS_CLASS);
             System.out.println("Registered user: " + username + " | Role: " + role);
         } else if (response instanceof ErrorResponse error) {
             showMessage(error.message(), MESSAGE_ERROR_CLASS);
         } else {
-            showMessage("Phản hồi đăng ký không hợp lệ!", MESSAGE_ERROR_CLASS);
+            showMessage("Invalid registration response!", MESSAGE_ERROR_CLASS);
         }
     }
 

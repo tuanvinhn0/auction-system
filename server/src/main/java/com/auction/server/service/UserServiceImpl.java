@@ -6,7 +6,7 @@ import com.auction.model.Admin;
 import com.auction.model.Bidder;
 import com.auction.model.Seller;
 import com.auction.model.User;
-import com.auction.server.repository.UserRepository; // ✅ Đổi import sang Interface
+import com.auction.server.repository.UserRepository;
 import com.auction.server.util.PasswordUtil;
 import com.auction.server.validator.UserValidator;
 
@@ -21,8 +21,7 @@ public class UserServiceImpl implements UserService {
     private final Map<String, User> usernameIndex;
     private final Map<Long, Boolean> activeSessions;
 
-  // ✅ LỖI NGHIÊM TRỌNG ĐÃ SỬA: Phải khai báo bằng Interface (UserRepository),
-  // KHÔNG khai báo bằng Impl
+  // Depend on the UserRepository abstraction rather than a concrete implementation
   private final UserRepository repo;
 
     public UserServiceImpl(UserRepository repo) {
@@ -37,28 +36,25 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    // Trong file UserServiceImpl.java
-
     public synchronized void register(User user) {
-        // 1. Kiểm tra Dữ liệu cơ bản (trước khi xin ID)
+        // 1. Validate input before generating an ID
         UserValidator.validateRegister(user);
 
-        // 2. Chặn trùng Username
+        // 2. Reject duplicate usernames
         if (usernameIndex.containsKey(user.getUsername().toLowerCase())) {
-            throw new ValidationException("Username đã tồn tại");
+            throw new ValidationException("Username already exists");
         }
 
-        // 3. XIN THỦ KHO CẤP SỐ ID MỚI (CHỐT HẠ LÀ Ở ĐÂY)
-        // Tự sinh ID dựa trên số ID tĩnh đang có trên RAM
+        // 3. Generate the next sequential ID from in-memory keys
         long newId = users.isEmpty() ? 1L : java.util.Collections.max(users.keySet()) + 1L;
         user.setId(newId);
 
-        // 4. Kiểm tra an toàn lần cuối xem có đụng hàng ID không
+        // 4. Safeguard against duplicate ID allocation
         if (users.containsKey(user.getId())) {
-            throw new ValidationException("Hệ thống lỗi cấp phát ID trùng lặp!");
+            throw new ValidationException("System error: duplicate ID generated");
         }
 
-        // 5. Mã hóa và Lưu kho
+        // 5. Hash password and persist
         user.setPassword(PasswordUtil.hashPassword(user.getPassword()));
         users.put(user.getId(), user);
         usernameIndex.put(user.getUsername().toLowerCase(), user);
@@ -71,24 +67,24 @@ public class UserServiceImpl implements UserService {
 
         User user = usernameIndex.get(username.toLowerCase());
         if (user == null) {
-            throw new AuthenticationException("Tài khoản không tồn tại trong hệ thống!");
+            throw new AuthenticationException("Account does not exist.");
         }
 
         if (user.isBanned()) {
-            throw new AuthenticationException("Tài khoản này đã bị khóa!");
+            throw new AuthenticationException("This account has been banned.");
         }
 
         String hashed = PasswordUtil.hashPassword(password);
         if (!user.getPassword().equals(hashed)) {
-            throw new AuthenticationException("Sai mật khẩu!");
+            throw new AuthenticationException("Incorrect password.");
         }
 
         if (activeSessions.containsKey(user.getId())) {
-            throw new AuthenticationException("Tài khoản này đang được đăng nhập ở phiên khác!");
+            throw new AuthenticationException("This account is already logged in on another session.");
         }
 
         activeSessions.put(user.getId(), Boolean.TRUE);
-        return user; // Nếu vượt qua hết các chốt chặn thì trả về user
+        return user;
     }
 
     @Override
@@ -124,8 +120,8 @@ public class UserServiceImpl implements UserService {
     // =========================
 
     @Override
-    public void updateUser(Long id, String name, String password,
-                           String email, String address) {
+    public synchronized void updateUser(Long id, String name, String password,
+                                        String email, String address) {
         UserValidator.validateUpdate(id, name, password, email, address);
 
         String normalizedName = name.toLowerCase();
@@ -137,7 +133,7 @@ public class UserServiceImpl implements UserService {
 
       User existingUser = usernameIndex.get(normalizedName);
       if (existingUser != null && !existingUser.getId().equals(id)) {
-        throw new ValidationException("Username đã tồn tại");
+        throw new ValidationException("Username already exists");
       }
 
             usernameIndex.remove(old.getUsername().toLowerCase());

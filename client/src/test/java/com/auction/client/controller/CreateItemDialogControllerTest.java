@@ -60,15 +60,15 @@ class CreateItemDialogControllerTest {
 
             setForm(controller, "", "ELECTRONICS", "1000", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Vui lòng nhập tên sản phẩm!", errorLabel.getText());
+            assertEquals("Please enter an item name!", errorLabel.getText());
 
             setForm(controller, "Item", null, "1000", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Vui lòng chọn danh mục sản phẩm!", errorLabel.getText());
+            assertEquals("Please select an item category!", errorLabel.getText());
 
             setForm(controller, "Item", "ART", "", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Vui lòng chọn giá khởi điểm!", errorLabel.getText());
+            assertEquals("Please enter a starting price!", errorLabel.getText());
         });
     }
 
@@ -80,15 +80,15 @@ class CreateItemDialogControllerTest {
 
             setForm(controller, "Item", "ART", "0", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Giá khởi điểm phải lớn hơn 0!", errorLabel.getText());
+            assertEquals("Starting price must be greater than 0!", errorLabel.getText());
 
             setForm(controller, "Item", "ART", "-10", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Giá khởi điểm phải lớn hơn 0!", errorLabel.getText());
+            assertEquals("Starting price must be greater than 0!", errorLabel.getText());
 
             setForm(controller, "Item", "ART", "abc", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
-            assertEquals("Giá phải là một số!", errorLabel.getText());
+            assertEquals("Price must be a valid number!", errorLabel.getText());
         });
     }
 
@@ -100,7 +100,7 @@ class CreateItemDialogControllerTest {
             setForm(controller, "Item", "ART", "1000", "desc");
             invoke(controller, "handleSubmit", new Object[] {null});
 
-            assertEquals("Lỗi kết nối Server!", error(controller).getText());
+            assertEquals("Server connection error!", error(controller).getText());
         });
     }
 
@@ -110,10 +110,10 @@ class CreateItemDialogControllerTest {
             CreateItemDialogController controller = newController();
 
             invoke(controller, "handleCreateItemResponse", new ErrorResponse("bad"));
-            assertEquals("Lỗi: bad", error(controller).getText());
+            assertEquals("Error: bad", error(controller).getText());
 
             invoke(controller, "handleCreateItemResponse", new Object());
-            assertEquals("Phản hồi tạo sản phẩm không hợp lệ!", error(controller).getText());
+            assertEquals("Invalid create-item response!", error(controller).getText());
         });
     }
 

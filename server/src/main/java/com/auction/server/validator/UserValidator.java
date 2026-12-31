@@ -58,9 +58,9 @@ public final class UserValidator {
 
         if (username.length() < AppConstant.USERNAME_MIN_LENGTH) {
             throw new ValidationException(
-                "Username phải có ít nhất "
+                "Username must be at least "
                     + AppConstant.USERNAME_MIN_LENGTH
-                    + " ký tự"
+                    + " characters"
             );
         }
     }
@@ -71,9 +71,9 @@ public final class UserValidator {
 
             throw new ValidationException(
                 AppConstant.ERR_PASSWORD_INVALID
-                    + " (ít nhất "
+                    + " (at least "
                     + AppConstant.PASSWORD_MIN_LENGTH
-                    + " ký tự)"
+                    + " characters)"
             );
         }
     }
