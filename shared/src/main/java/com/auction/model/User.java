@@ -73,7 +73,7 @@ public abstract class User implements Serializable {
   // ===== SETTER =====
   public void setId(Long id) {
     if (this.id != null) {
-      throw new IllegalStateException("ID đã set");
+      throw new IllegalStateException("ID is already set");
     }
     this.id = id;
   }

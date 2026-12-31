@@ -7,8 +7,8 @@ public class AutoBidOutbidResponse implements Serializable {
 
     private final Long auctionId;
     private final double currentPrice;
-    private final double nextBidAmount; // Giá tối thiểu cần để dẫn đầu tiếp theo
-    private final double maxAmount;    // Mức giá tối đa cũ của người dùng
+    private final double nextBidAmount; // Minimum amount required to take the lead next
+    private final double maxAmount;    // User's previous maximum auto-bid amount
     private final boolean isLeader;
 
     public AutoBidOutbidResponse(Long auctionId, double currentPrice, boolean isLeader) {

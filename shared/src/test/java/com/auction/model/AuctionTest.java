@@ -24,69 +24,69 @@ public class AuctionTest {
 
   @BeforeEach
   public void setup() {
-    // Khởi tạo một phiên đấu giá đang MỞ (OPEN) với 1 mức giá ban đầu là 10.0
+    // Initialize an OPEN auction with an initial bid of 10.0
     auction = new Auction(1L, 100L, LocalDateTime.now().minusMinutes(MINUTES),
         LocalDateTime.now().plusDays(2), AuctionStatus.OPEN);
 
-    // FIX: getBids() trả về defensive copy nên gọi .add() trên đó vô tác dụng.
-    // Chỉ cần dùng auction.addBid() để thêm bid vào danh sách nội bộ thật sự.
+    // FIX: getBids() returns a defensive copy, so calling .add() on it has no effect.
+    // Use auction.addBid() to add the bid to the internal list.
     Bid initialBid = new Bid(1L, 1L, 1L, 10.0, LocalDateTime.now());
     auction.addBid(initialBid);
   }
 
-  // --- Test 1: Đặt giá hợp lệ ---
+  // --- Test 1: Valid bid ---
   @Test
   public void testValidBid() {
-    // Giá 15.0 > giá hiện tại 10.0 → hợp lệ
+    // Amount 15.0 > current price 10.0 -> valid
     Bid newBid = new Bid(2L, 1L, 2L, AMOUNT, LocalDateTime.now());
     auction.addBid(newBid);
 
-    // Sau setup đã có 1 bid (10.0), thêm 1 bid nữa (15.0) → tổng 2
+    // Setup already has 1 bid (10.0); adding 1 more (15.0) -> total 2
     assertEquals(2, auction.getBids().size());
   }
 
-  // --- Test 2: Đặt giá thấp hơn → InvalidBidException ---
+  // --- Test 2: Lower bid -> InvalidBidException ---
   @Test
   public void testInvalidBidThrowsInvalidBidException() {
-    // Đặt giá 5.0 < giá cao nhất hiện tại (10.0) → phải bị từ chối
+    // Bid 5.0 < current highest bid (10.0) -> must be rejected
     Bid lowBid = new Bid(2L, 1L, 2L, AMOUNT1, LocalDateTime.now());
 
     assertThrows(InvalidBidException.class, () -> auction.addBid(lowBid),
-        "Phải ném InvalidBidException khi giá đặt thấp hơn giá cao nhất");
+        "Must throw InvalidBidException when bid is lower than the highest bid");
   }
 
-  // --- Test 3: Đặt giá bằng mức cao nhất → InvalidBidException ---
+  // --- Test 3: Equal bid -> InvalidBidException ---
   @Test
   public void testInvalidBidSameAmountThrowsInvalidBidException() {
-    // Đặt giá bằng đúng 10.0 (không hơn) → cũng phải bị từ chối
+    // Bid equal to 10.0 (not higher) -> must also be rejected
     Bid sameBid = new Bid(2L, 1L, 2L, 10.0, LocalDateTime.now());
 
     assertThrows(InvalidBidException.class, () -> auction.addBid(sameBid),
-        "Phải ném InvalidBidException khi giá đặt bằng giá cao nhất hiện tại");
+        "Must throw InvalidBidException when bid equals the current highest bid");
   }
 
-  // --- Test 4: Đặt giá vào phiên đã đóng → AuctionClosedException ---
+  // --- Test 4: Bid on closed auction -> AuctionClosedException ---
   @Test
   public void testAuctionClosedThrowsAuctionClosedException() {
-    // Đóng phiên đấu giá
+    // Close the auction
     auction.setStatus(AuctionStatus.FINISHED);
 
     Bid newBid = new Bid(2L, 1L, 2L, AMOUNT2, LocalDateTime.now());
 
     assertThrows(AuctionClosedException.class, () -> auction.addBid(newBid),
-        "Phải ném AuctionClosedException khi phiên đã kết thúc");
+        "Must throw AuctionClosedException when the auction has finished");
   }
 
   @Test
   public void testCloseWhenNoBids() {
-    // Tạo auction mới chưa có bid
+    // Create a new auction with no bids
     Auction emptyAuction = new Auction(2L, 101L, LocalDateTime.now(),
         LocalDateTime.now().plusHours(1), AuctionStatus.RUNNING);
 
     emptyAuction.close();
 
     assertEquals(AuctionStatus.CANCELED, emptyAuction.getStatus(),
-        "Auction không có bid khi close phải chuyển sang trạng thái CANCELED");
+        "Closing an auction with no bids must transition it to CANCELED");
   }
 
   @Test
@@ -142,23 +142,23 @@ public class AuctionTest {
 
   @Test
   public void testWinnerSetAfterClose() {
-    // auction đã có 1 bid (bidderId = 1L) trong setup
+    // Auction already has 1 bid (bidderId = 1L) from setup
     auction.close();
 
     assertEquals(AuctionStatus.FINISHED, auction.getStatus());
-    // WinnerId phải là của người đặt giá cao nhất (1L)
+    // WinnerId must match the highest bidder (1L)
     assertEquals(1L, (long) auction.getBids().get(0).getBidderId(),
-        "WinnerId phải khớp với bidderId của highest bid");
+        "WinnerId must match the bidderId of the highest bid");
   }
 
   @Test
   public void testMarkAsPaidWrongBidderThrowsException() {
-    // auction đã có 1 bid của bidder 1L
+    // Auction already has 1 bid from bidder 1L
     auction.close();
 
-    // Thử thanh toán bởi bidder 99L (không phải winner)
+    // Attempt payment by bidder 99L (not the winner)
     assertThrows(ValidationException.class, () -> auction.markAsPaid(99L),
-        "Chỉ winner mới được phép thanh toán");
+        "Only the winner is allowed to pay");
   }
 
   @Test
@@ -248,7 +248,7 @@ public class AuctionTest {
     assertEquals(first.hashCode(), second.hashCode());
   }
 
-  //Them test cho feature/prevent-self-outbid
+  // Additional tests for feature/prevent-self-outbid
   @Test
   public void testHighestBidderCannotBidAgain() {
     Bid rebid = new Bid(
