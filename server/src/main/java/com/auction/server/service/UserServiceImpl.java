@@ -120,8 +120,8 @@ public class UserServiceImpl implements UserService {
     // =========================
 
     @Override
-    public void updateUser(Long id, String name, String password,
-                           String email, String address) {
+    public synchronized void updateUser(Long id, String name, String password,
+                                        String email, String address) {
         UserValidator.validateUpdate(id, name, password, email, address);
 
         String normalizedName = name.toLowerCase();

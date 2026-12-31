@@ -12,9 +12,15 @@ import org.junit.jupiter.api.Test;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class UserServiceTest {
   private static final String PASSWORD = "secret1";
@@ -223,6 +229,66 @@ public class UserServiceTest {
   void testSetBannedUnknownUserThrowsValidationException() {
     assertThrows(ValidationException.class,
         () -> userService.setBanned(999L, true));
+  }
+
+  @Test
+  void testConcurrentUpdateUserAndRegisterPreventDuplicateUsername() throws Exception {
+    String originalUsername = uniqueUsername();
+    String targetUsername = uniqueUsername();
+    userService.register(new Bidder(originalUsername, PASSWORD, EMAIL, ADDRESS));
+
+    User existingUser = userService.login(originalUsername, PASSWORD);
+    userService.releaseSession(existingUser.getId());
+
+    ExecutorService executor = Executors.newFixedThreadPool(2);
+    CountDownLatch readyLatch = new CountDownLatch(2);
+    CountDownLatch startLatch = new CountDownLatch(1);
+    CountDownLatch doneLatch = new CountDownLatch(2);
+    AtomicInteger successCount = new AtomicInteger();
+    AtomicInteger conflictCount = new AtomicInteger();
+
+    executor.submit(() -> {
+      try {
+        readyLatch.countDown();
+        startLatch.await();
+        userService.updateUser(existingUser.getId(), targetUsername, "newpass1", EMAIL, ADDRESS);
+        successCount.incrementAndGet();
+      } catch (ValidationException e) {
+        conflictCount.incrementAndGet();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      } finally {
+        doneLatch.countDown();
+      }
+    });
+
+    executor.submit(() -> {
+      try {
+        readyLatch.countDown();
+        startLatch.await();
+        userService.register(new Bidder(targetUsername, "newpass2", "other@example.com", ADDRESS));
+        successCount.incrementAndGet();
+      } catch (ValidationException e) {
+        conflictCount.incrementAndGet();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      } finally {
+        doneLatch.countDown();
+      }
+    });
+
+    assertTrue(readyLatch.await(5, TimeUnit.SECONDS));
+    startLatch.countDown();
+    assertTrue(doneLatch.await(5, TimeUnit.SECONDS));
+    executor.shutdown();
+
+    assertEquals(1, successCount.get(), "Exactly one operation should claim the target username");
+    assertEquals(1, conflictCount.get(), "The competing operation must fail with ValidationException");
+
+    long usersWithTargetName = userService.getAllUsers().stream()
+        .filter(u -> targetUsername.equalsIgnoreCase(u.getUsername()))
+        .count();
+    assertEquals(1L, usersWithTargetName, "Only one account may own the target username");
   }
 }
 
