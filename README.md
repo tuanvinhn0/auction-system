@@ -1,213 +1,200 @@
 [![Java CI — Build, Test & Checkstyle](https://github.com/bqc2k7/auction-system-oop/actions/workflows/build.yml/badge.svg)](https://github.com/bqc2k7/auction-system-oop/actions/workflows/build.yml)
 
-# Hệ thống Đấu giá trực tuyến (Online Auction System)
-> Dự án bài tập lớn môn Lập trình nâng cao (Lớp 2526II_UET.CS2043_9) - Nhóm 4. Hệ thống đấu giá thời gian thực sử dụng kiến trúc Client-Server với giao diện JavaFX.
+# Online Auction System
+> Real-time multi-client auction platform built in Java 17 using a multi-module Maven architecture (`shared`, `server`, `client`), TCP/IP sockets, and a JavaFX desktop interface.
 
-## 📝 1. Mô tả bài toán và Phạm vi hệ thống
+## 1. Overview & System Scope
 
-### Mô tả bài toán
-Hệ thống cho phép nhiều người dùng (Bidders) tham gia đặt giá cho các sản phẩm từ người bán (Sellers) trong thời gian thực. Hệ thống đảm bảo tính công bằng thông qua việc tự động hóa kiểm tra tính hợp lệ của giá đặt, cập nhật trạng thái phiên đấu giá liên tục từng giây và xác định chính xác người thắng cuộc khi kết thúc. Dữ liệu được lưu trữ bền vững thông qua cơ chế Java Object Serialization.
+### Overview
+The Online Auction System enables multiple **Bidders** to place real-time bids on items listed by **Sellers**. The server enforces bid validation, continuously refreshes auction states, handles proxy auto-bidding and anti-sniping extensions, and determines the final winner when each auction closes. All domain data is persisted via Java Object Serialization.
 
-### Phạm vi hệ thống
-*   **Mô hình hoạt động:** Kiến trúc Client-Server qua kết nối TCP/IP Socket, hỗ trợ đa kết nối đồng thời (Multi-client với Threading).
-*   **Phân quyền người dùng (Role-based):**
-    *   **Admin:** Quản trị toàn bộ hệ thống, điều phối, cập nhật hoặc hủy bỏ các phiên đấu giá.
-    *   **Seller:** Đăng bán, quản lý thông tin các mặt hàng sở hữu và tạo lập các phiên đấu giá tương ứng.
-    *   **Bidder:** Xem thông tin, theo dõi diễn biến và tham gia đặt giá trực tiếp cho các sản phẩm.
-*   **Danh mục sản phẩm:** Phân loại sản phẩm linh hoạt bao gồm Tranh ảnh nghệ thuật (Art), Đồ điện tử (Electronics) và Phương tiện giao thông (Vehicle).
-
----
-
-## 🛠️ 2. Công nghệ, Môi trường & Yêu cầu cài đặt
-
-### Công nghệ sử dụng
-*   **Ngôn ngữ:** Java 17
-*   **Giao diện người dùng:** JavaFX 17 + FXML (áp dụng mô hình MVC)
-*   **Giao tiếp mạng:** TCP/IP Socket (Đa luồng Threading + Observer Pattern)
-*   **Quản lý dự án & Build tool:** Maven (Cấu trúc Multi-module)
-*   **Kiểm thử:** JUnit 5 (áp dụng Fake Repository Pattern)
-*   **Phân tích Coverage:** JaCoCo Plugin
-*   **Tiêu chuẩn Code:** Checkstyle (Quy chuẩn Google Java Style)
-
-### Môi trường chạy và Yêu cầu cài đặt
-*   **Hệ điều hành:** Windows, Linux, macOS.
-*   **Java Development Kit (JDK):** Phiên bản 17 trở lên.
-*   **Apache Maven:** Phiên bản 3.8.x trở lên.
-*   **Cổng kết nối:** Hệ thống mặc định sử dụng cổng `3080`.
-    > [!IMPORTANT]
-    > Vui lòng đảm bảo cổng `3080` đang rảnh và không bị chặn bởi tường lửa (Firewall) trước khi chạy Server.
+### Scope
+* **Architecture:** Multi-threaded Client-Server over TCP/IP sockets with real-time server-to-client push notifications (Observer pattern).
+* **Role-Based Access Control (RBAC):**
+  * **Admin:** Manages users (view, ban/unban with forced session termination), oversees all auctions, and cancels or updates auctions as needed.
+  * **Seller:** Creates, updates, and deletes owned items, and schedules or manages auctions for those items.
+  * **Bidder:** Browses and filters live auctions, inspects price history charts, places manual bids, configures automatic proxy bids, and tracks bid history.
+* **Item Categories:** Supports polymorphic item types — **Art**, **Electronics**, and **Vehicle** — instantiated via the Factory Method pattern.
 
 ---
 
-## 📂 3. Cấu trúc thư mục và Modules chính
+## 2. Tech Stack & Prerequisites
 
-Dự án được cấu trúc thành 3 module Maven độc lập:
+### Technology Stack
+* **Language:** Java 17
+* **Desktop UI:** JavaFX 17 + FXML (MVC + ViewModel subviews)
+* **Networking:** TCP/IP Sockets (multi-threaded client handlers + Observer push updates)
+* **Build Tool:** Apache Maven (multi-module project)
+* **Testing:** JUnit 5 (with Fake Repository doubles and end-to-end multi-client socket tests)
+* **Code Coverage:** JaCoCo Maven Plugin
+* **Code Style:** Checkstyle (Google Java Style Guide)
+
+### Environment & Prerequisites
+* **OS:** Windows, Linux, or macOS
+* **JDK:** Java 17 or higher
+* **Maven:** Apache Maven 3.8.x or higher
+* **Network Port:** Default server port is `3080`.
+  > [!IMPORTANT]
+  > Ensure port `3080` is available and not blocked by your firewall before starting the server.
+
+---
+
+## 3. Project Structure
+
+The project is organized into three Maven modules:
 
 ```text
 auction-system/
-├── shared/                  # Code dùng chung cho cả Client và Server
+├── shared/                  # Common domain models, DTOs, exceptions, and utilities
 │   ├── src/main/java/com/auction/
 │   │   ├── model/           # User (Admin, Bidder, Seller), Item (Art, Electronics, Vehicle), Auction, Bid, AutoBid
-│   │   ├── network/dto/     # Các đối tượng DTO truyền nhận dữ liệu qua Socket
-│   │   ├── exception/       # Các ngoại lệ nghiệp vụ (InvalidBidException, AuctionClosedException...)
-│   │   └── util/            # AppConstant (Hằng số hệ thống), BidIncrementUtil (Xử lý bước giá)
-├── server/                  # Logic xử lý và quản trị phía Server
+│   │   ├── network/dto/     # Serializable request/response DTOs exchanged over sockets
+│   │   ├── exception/       # Domain exceptions (InvalidBidException, AuctionClosedException, etc.)
+│   │   └── util/            # AppConstant (system constants), BidIncrementUtil (dynamic bid increments)
+├── server/                  # Multi-threaded socket server and business logic
 │   ├── src/main/java/
-│   │   ├── AuctionServer.java     # Entry point khởi động Server
-│   │   ├── ConnectedClient.java   # Tiếp nhận và xử lý kết nối cho từng client (Luồng riêng)
+│   │   ├── AuctionServer.java     # Server entry point (binds port 3080)
+│   │   ├── ConnectedClient.java   # Per-client socket handler and AuctionObserver implementation
 │   │   └── com/auction/server/
-│   │       ├── service/     # Lớp nghiệp vụ (AuctionServiceImpl, UserServiceImpl, ItemServiceImpl)
-│   │       ├── manager/     # Quản lý dữ liệu trong bộ nhớ (AuctionManager, AutoBidManager)
-│   │       ├── repository/  # Đọc/ghi dữ liệu bền vững (.dat) qua Object Serialization
-│   │       ├── factory/     # Khởi tạo các loại Item (Art, Electronics, Vehicle) dùng Factory Method
-│   │       ├── util/        # PasswordUtil (Mã hóa mật khẩu SHA-256)
-│   │       └── validator/   # Kiểm tra tính hợp lệ dữ liệu đầu vào (Auction, Item, User Validator)
-├── client/                  # Giao diện người dùng JavaFX (Client)
+│   │       ├── service/     # Business services (AuctionServiceImpl, UserServiceImpl, ItemServiceImpl)
+│   │       ├── manager/     # Thread-safe in-memory state managers (AuctionManager, AutoBidManager)
+│   │       ├── repository/  # Persistent .dat storage via Java Object Serialization
+│   │       ├── factory/     # Factory Method creators for Art, Electronics, and Vehicle items
+│   │       ├── util/        # PasswordUtil (SHA-256 password hashing)
+│   │       └── validator/   # Input validators (AuctionValidator, ItemValidator, UserValidator)
+├── client/                  # JavaFX desktop client
 │   ├── src/main/java/com/auction/client/
-│   │   ├── Launcher.java    # Khởi chạy ứng dụng (tránh các xung đột đồ họa JavaFX)
-│   │   ├── MainApp.java     # Cấu hình JavaFX Application & Client Socket Global
-│   │   ├── Client.java      # Thành phần client chính xử lý kết nối/giao tiếp với server
-│   │   ├── SceneNavigator.java  # Quản lý chuyển đổi màn hình giao diện
-│   │   ├── MoneyFormatter.java  # Hỗ trợ định dạng hiển thị tiền tệ
-│   │   ├── AuctionDisplayIds.java # Định nghĩa các ID hiển thị bảng
-│   │   ├── controller/      # Các Controller điều khiển giao diện chính
+│   │   ├── Launcher.java          # Non-Application entry point for fat JAR compatibility
+│   │   ├── MainApp.java           # JavaFX Application setup and global socket client
+│   │   ├── Client.java            # Socket client with request-timeout queue and push listener
+│   │   ├── SceneNavigator.java    # Scene switching while preserving window state
+│   │   ├── MoneyFormatter.java    # Currency formatting utilities (VND)
+│   │   ├── AuctionDisplayIds.java # Sequential display ID mapping for auction tables
+│   │   ├── controller/            # Primary screen and modal dialog controllers
 │   │   │   ├── LoginController.java, RegisterController.java, DashboardController.java...
-│   │   │   ├── dashboard/   # Gói bổ trợ cho màn hình Dashboard chính (Tab, Context, Capabilities)
-│   │   │   │   └── viewmodel/ # Các lớp ViewModel hỗ trợ hiển thị dữ liệu bảng và chi tiết
-│   │   │   └── subview/     # Các Controller cho các màn hình con (Tab View quản lý, danh sách)
-│   │   └── ui/              # Tiện ích giao diện (DialogStyleUtil thiết lập phong cách cửa sổ)
-│   └── src/main/resources/com/auction/client/view/  # Các file tài nguyên FXML và CSS styling
-│       ├── styles/          # File CSS định dạng giao diện (auth.css, dashboard.css)
-│       └── subview/         # File FXML của các màn hình con (quản lý, đấu giá, lịch sử)
+│   │   │   ├── dashboard/         # Dashboard state, tabs, callbacks, and role capabilities
+│   │   │   │   └── viewmodel/     # Immutable ViewModels for tables and detail screens
+│   │   │   └── subview/           # Subview controllers (auction list, detail, history, management)
+│   │   └── ui/                    # UI helpers (DialogStyleUtil for dark mode & custom dialog styling)
+│   └── src/main/resources/com/auction/client/view/  # FXML layouts and CSS stylesheets
+│       ├── styles/                # Stylesheets (auth.css, dashboard.css)
+│       └── subview/               # Subview FXML layouts
 ```
 
 ---
 
-## 📦 4. Vị trí các file sản phẩm (.jar)
+## 4. Build Artifacts (.jar)
 
-Sau khi tiến hành đóng gói dự án thông qua Maven, các file `.jar` chạy độc lập sẽ được sinh ra tại thư mục `target` của từng module tương ứng:
+Packaging the project with Maven produces self-contained executable fat/shaded JARs:
 
-*   **Server JAR:** `server/target/server.jar` (Được build dưới dạng *Fat/Shade JAR* chứa đầy đủ tất cả thư viện phụ thuộc).
-*   **Client JAR:** `client/target/client.jar` (Được build dưới dạng *Fat/Shade JAR* chứa đầy đủ các thư viện JavaFX cần thiết).
-
----
-
-## 🚀 5. Hướng dẫn xây dựng và Chạy hệ thống
-
-Hệ thống hỗ trợ khởi chạy theo một trong hai cách dưới đây tùy thuộc vào nhu cầu kiểm thử:
+* **Server JAR:** `server/target/server.jar`
+* **Client JAR:** `client/target/client.jar`
 
 ---
 
-### CÁCH 1: CHẠY TRỰC TIẾP TỪ FILE JAR ĐÓNG GÓI SẴN (Không cần clone code)
+## 5. Build & Run Instructions
 
-Nếu chỉ muốn chạy thử ứng dụng mà không cần clone toàn bộ mã nguồn và biên dịch thủ công, hãy tải các file chạy đã được đóng gói sẵn từ mục **Releases**:
+You can run the application either from pre-built release JARs or by building from source.
 
-1.  **Chuẩn bị:** Tải 2 file `server.jar` và `client.jar` từ [GitHub Releases](https://github.com/bqc2k7/auction-system-oop/releases) và lưu vào cùng một thư mục.
-2.  **Khởi động Server:** Mở một cửa sổ Terminal (cmd/PowerShell) tại thư mục chứa 2 file `.jar` đó và chạy lệnh:
-    ```bash
-    java -jar server.jar
-    ```
-3.  **Khởi động Client:** **Mở thêm một cửa sổ Terminal mới** tại thư mục đó và chạy lệnh:
-    ```bash
-    java -jar client.jar
-    ```
-    *(Nếu muốn chạy giả lập nhiều Client tham gia đấu giá cùng lúc, chỉ cần mở thêm các terminal mới tại cùng thư mục và lặp lại lệnh khởi chạy client ở trên).*
+### Option 1: Run from Pre-built JARs (No Build Required)
+
+1. **Download:** Get `server.jar` and `client.jar` from [GitHub Releases](https://github.com/bqc2k7/auction-system-oop/releases) and place them in the same directory.
+2. **Start the Server:** Open a terminal in that directory and run:
+   ```bash
+   java -jar server.jar
+   ```
+3. **Start the Client:** Open a **new terminal window** in the same directory and run:
+   ```bash
+   java -jar client.jar
+   ```
+   *(To simulate multiple concurrent users, open additional terminals and run `java -jar client.jar` in each.)*
 
 ---
 
-### CÁCH 2: CHẠY TỪ MÃ NGUỒN (Clone & Tự biên dịch)
+### Option 2: Build and Run from Source
 
-#### Bước 1: Biên dịch và Đóng gói dự án
-Mở terminal tại thư mục root của dự án (nơi chứa file `pom.xml`) và chạy lệnh sau để build ra các file executable fat JAR:
+#### Step 1: Compile and Package
+From the repository root (where the root `pom.xml` is located), build the executable fat JARs:
 ```bash
 mvn package -DskipTests
 ```
-*(Nếu muốn chạy đầy đủ checkstyle và test, chỉ cần chạy lệnh `mvn package`)*
+*(Run `mvn package` without `-DskipTests` to include Checkstyle validation and all unit/integration tests.)*
 
-#### Kiểm thử và Xem độ bao phủ trực tiếp trên Terminal (Test Coverage với JaCoCo)
+#### Step 2: Run Tests & Check JaCoCo Coverage
 
-*   **Bước 1: Chạy test để thu thập dữ liệu độ bao phủ**
-    ```bash
-    mvn verify
-    ```
-    *(Lưu ý: Nếu gặp lỗi thư mục target bị khóa bởi các ứng dụng hoặc tiến trình khác trên Windows khi dùng `mvn clean verify`, chỉ cần sử dụng lệnh `mvn verify` ở trên).*
+1. **Execute tests and generate JaCoCo reports:**
+   ```bash
+   mvn verify
+   ```
+   *(On Windows, if `mvn clean verify` fails due to a locked `target/` directory, run `mvn verify` directly.)*
 
-*   **Bước 2: Hiển thị kết quả độ bao phủ**
-    > [!IMPORTANT]
-    > Lệnh thống kê dưới đây sử dụng cú pháp đặc thù của PowerShell để đọc và phân tích dữ liệu CSV. Do đó,  **bắt buộc phải sử dụng cửa sổ terminal PowerShell** (không chạy được trên Command Prompt - cmd hay Git Bash):
-    ```powershell
-    $globalMiss = 0; $globalCov = 0; Get-ChildItem -Filter jacoco.csv -Recurse | Where-Object { $_.Directory.Name -eq 'jacoco' } | ForEach-Object { $lines = Import-Csv $_.FullName; $miss = ($lines | Measure-Object -Property LINE_MISSED -Sum).Sum; $cov = ($lines | Measure-Object -Property LINE_COVERED -Sum).Sum; $tot = $miss + $cov; if ($tot -gt 0) { $pct = [math]::Round(($cov / $tot) * 100, 2); Write-Output "$($_.Directory.Parent.Parent.Parent.Name) Module Coverage: $pct% ($cov/$tot lines)"; $globalMiss += $miss; $globalCov += $cov } }; $globalTot = $globalMiss + $globalCov; if ($globalTot -gt 0) { $globalPct = [math]::Round(($globalCov / $globalTot) * 100, 2); Write-Output "----------------------------------------"; Write-Output "TOTAL PROJECT COVERAGE: $globalPct% ($globalCov/$globalTot lines)" }
-    ```
+2. **Print per-module and total line coverage (PowerShell):**
+   > [!IMPORTANT]
+   > The coverage summary snippet below uses PowerShell cmdlets (`Import-Csv`, `Measure-Object`) and must be run in **PowerShell** (not `cmd.exe` or Git Bash):
+   ```powershell
+   $globalMiss = 0; $globalCov = 0; Get-ChildItem -Filter jacoco.csv -Recurse | Where-Object { $_.Directory.Name -eq 'jacoco' } | ForEach-Object { $lines = Import-Csv $_.FullName; $miss = ($lines | Measure-Object -Property LINE_MISSED -Sum).Sum; $cov = ($lines | Measure-Object -Property LINE_COVERED -Sum).Sum; $tot = $miss + $cov; if ($tot -gt 0) { $pct = [math]::Round(($cov / $tot) * 100, 2); Write-Output "$($_.Directory.Parent.Parent.Parent.Name) Module Coverage: $pct% ($cov/$tot lines)"; $globalMiss += $miss; $globalCov += $cov } }; $globalTot = $globalMiss + $globalCov; if ($globalTot -gt 0) { $globalPct = [math]::Round(($globalCov / $globalTot) * 100, 2); Write-Output "----------------------------------------"; Write-Output "TOTAL PROJECT COVERAGE: $globalPct% ($globalCov/$globalTot lines)" }
+   ```
 
-    **Kết quả hiển thị trên Terminal sẽ tương tự như sau:**
-    ```text
-    client Module Coverage: 44.63% (1080/2420 lines)
-    server Module Coverage: 84.00% (1003/1194 lines)
-    shared Module Coverage: 88.58% (411/464 lines)
-    ----------------------------------------
-    TOTAL PROJECT COVERAGE: 61.16% (2494/4078 lines)
-    ```
+   **Example output:**
+   ```text
+   client Module Coverage: 44.63% (1080/2420 lines)
+   server Module Coverage: 84.00% (1003/1194 lines)
+   shared Module Coverage: 88.58% (411/464 lines)
+   ----------------------------------------
+   TOTAL PROJECT COVERAGE: 61.16% (2494/4078 lines)
+   ```
 
-#### Bước 2: Khởi động Server (Bắt buộc chạy trước)
-Để khởi chạy Server nhận kết nối:
+#### Step 3: Start the Server (Must Start First)
 ```bash
 java -jar server/target/server.jar
 ```
+Wait until the console prints: `Auction Server Is Ready At Port: 3080`.
 
-#### Bước 3: Khởi động Client
+#### Step 4: Start One or More Clients
 > [!NOTE]
-> Khi Server khởi động, tiến trình của nó sẽ chạy liên tục để lắng nghe kết nối và chiếm dụng (block) cửa sổ terminal hiện tại. Do đó, bạn **phải mở một cửa sổ Terminal (Command Prompt / PowerShell) mới**, cd tới thư mục root chứa pom.xml, rồi mới thực hiện lệnh chạy Client.
+> The server runs continuously and blocks its terminal. Open a **new terminal** at the project root before launching the client.
 
-Sau khi Server đã khởi động thành công và hiển thị thông báo `Auction Server Is Ready At Port: 3080`:
-Khởi chạy client bằng lệnh:
 ```bash
 java -jar client/target/client.jar
 ```
 
 > [!TIP]
-> **Cách chạy nhiều Client đồng thời (để test concurrency/bidding):**
-> Bạn chỉ cần mở các cửa sổ Terminal mới (cmd/powershell/bash) độc lập, sau đó di chuyển đến thư mục dự án và chạy lại lệnh khởi động client ở trên cho mỗi cửa sổ:
-> ```bash
-> java -jar client/target/client.jar
-> ```
+> **Testing concurrent bidding:** Open additional terminal windows at the project root and run `java -jar client/target/client.jar` in each window to log in as multiple users simultaneously.
 
 ---
 
-## 📈 6. Danh sách chức năng đã hoàn thành
+## 6. Key Features
 
-### Hệ thống & Server
-- [x] Kiến trúc TCP/IP Socket đa luồng (Multi-client Threading), tối ưu hóa luồng giao tiếp.
-- [x] Mã hóa/Bảo mật: Cơ chế băm mật khẩu tài khoản bằng **SHA-256** tại server.
-- [x] Cơ chế quản lý phiên đăng nhập: Chặn đăng nhập đồng thời một tài khoản trên nhiều thiết bị (Single Session).
-- [x] Tự động cập nhật trạng thái phiên đấu giá theo thời gian thực (định kỳ mỗi giây).
-- [x] Lưu trữ bền vững: Tự động lưu/tải dữ liệu bền vững xuống các file `users.dat`, `items.dat`, `auctions.dat` sử dụng Java Serialization.
-- [x] Real-time Push (Observer Pattern): Tự động đẩy thông tin cập nhật giá thầu hoặc trạng thái phiên đến toàn bộ clients.
-- [x] Cơ chế chống bắn tỉa phút chót (Anti-sniping): Tự động gia hạn thời gian kết thúc của phiên đấu giá khi có lượt đặt giá mới xuất hiện ở thời điểm cận kề kết thúc.
-- [x] Đồ thị theo dõi lịch sử giá trực quan của sản phẩm dành cho mọi vai trò người dùng (Admin, Seller, Bidder).
+### Core System & Server
+- [x] **Multi-threaded TCP/IP Socket Server** handling concurrent client connections safely.
+- [x] **SHA-256 Password Hashing** on the server for account credentials.
+- [x] **Single Active Session Enforcement** preventing simultaneous logins with the same account.
+- [x] **Automated Auction Lifecycle Updates** refreshing auction statuses (`OPEN`, `RUNNING`, `FINISHED`, `CANCELED`, `PAID`) in real time.
+- [x] **Persistent Storage** automatically saving and loading `users.dat`, `items.dat`, and `auctions.dat` via Java Serialization.
+- [x] **Real-Time Push Notifications (Observer Pattern)** broadcasting bid updates, auction status changes, and outbid alerts to connected clients.
+- [x] **Anti-Sniping Protection** automatically extending an auction's end time when a late bid arrives within the final threshold window.
+- [x] **Interactive Price History Chart** visualizing bid progression for every role (Admin, Seller, Bidder).
 
-### Chức năng Người bán (Seller)
-- [x] Đăng ký / Đăng nhập tài khoản với vai trò Seller.
-- [x] Quản lý mặt hàng (Item): Thêm mới, cập nhật, xóa sản phẩm thuộc 3 danh mục khác nhau.
-- [x] Quản lý phiên đấu giá (Auction):
-    - Tạo phiên đấu giá cho sản phẩm do mình sở hữu (quy định thời gian bắt đầu, kết thúc và bước nhảy tối thiểu).
-    - Cập nhật thông tin hoặc xóa phiên đấu giá (chỉ áp dụng đối với các phiên chưa bắt đầu - trạng thái `OPEN`).
+### Seller Features
+- [x] Account registration and login as a Seller.
+- [x] Full item management (create, edit, delete) across `ART`, `ELECTRONICS`, and `VEHICLE` categories.
+- [x] Auction scheduling (start time, duration, minimum bid step) and editing/deletion for `OPEN` auctions.
 
-### Chức năng Người mua (Bidder)
-- [x] Đăng ký / Đăng nhập tài khoản với vai trò Bidder.
-- [x] Xem danh sách các phiên đấu giá trực quan dạng bảng với đầy đủ thông tin thời gian thực.
-- [x] Lọc danh sách phiên đấu giá theo trạng thái (`OPEN`, `RUNNING`, `FINISHED`, `CANCELED`, `PAID`) và tìm kiếm sản phẩm.
-- [x] Tham gia đặt giá (Place Bid) thời gian thực cho phiên đang chạy (hệ thống tự kiểm tra tính hợp lệ giá bid).
-- [x] Tự động đặt giá (Auto-bidding): Cho phép thiết lập mức giới hạn tối đa để hệ thống tự động nâng giá thông minh.
-- [x] Tự động cập nhật bảng lịch sử trả giá của phiên đấu giá đang xem khi có người mua khác đặt giá.
-- [x] Xác định người thắng cuộc khi kết thúc phiên đấu giá và thực hiện thanh toán.
+### Bidder Features
+- [x] Account registration and login as a Bidder.
+- [x] Real-time auction table with search and status filtering (`OPEN`, `RUNNING`, `FINISHED`, `CANCELED`, `PAID`).
+- [x] Live manual bidding with server-side validation and self-outbid prevention.
+- [x] **Automatic Proxy Bidding (Auto-bid)** with configurable maximum limits and outbid notifications.
+- [x] Live bid history feed and personal bid history view.
+- [x] Winner finalization and payment status tracking.
 
-### Chức năng Quản trị viên (Admin)
-- [x] Xem toàn bộ thông tin người dùng, hàng hóa và các phiên đấu giá trên hệ thống.
-- [x] Tạo mới, sửa đổi thông tin hoặc xóa bỏ các phiên đấu giá của bất kỳ sản phẩm nào.
+### Admin Features
+- [x] User management dashboard with search and ban/unban controls (including instant forced logout for active sessions).
+- [x] System-wide auction oversight, including canceling active or scheduled auctions.
 
 ---
 
-## 🔗 7. Tài liệu báo cáo & Demo
+## 7. Documentation & Demo
 
-*   **Báo cáo dự án (PDF)**: https://drive.google.com/drive/folders/1Jeri-kqYZsk1HLjEArjg-Utk3WbLQWFd?usp=sharing 
-*   **Video chạy thử nghiệm Demo**: https://www.youtube.com/watch?v=SUDHw22KdhY
+* **Project Report (PDF):** https://drive.google.com/drive/folders/1Jeri-kqYZsk1HLjEArjg-Utk3WbLQWFd?usp=sharing
+* **Demo Video:** https://www.youtube.com/watch?v=SUDHw22KdhY

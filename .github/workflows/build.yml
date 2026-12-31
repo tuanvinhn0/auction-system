@@ -1,7 +1,7 @@
 # =============================================================
 # GitHub Actions CI/CD Workflow
-# Dự án: Hệ thống Đấu Giá Trực Tuyến (auction-system)
-# Trigger: Push hoặc Pull Request vào nhánh main, develop
+# Project: Online Auction System (auction-system)
+# Trigger: Push or Pull Request to main, develop
 # =============================================================
 
 name: Java CI — Build, Test & Checkstyle
@@ -23,13 +23,13 @@ jobs:
 
     steps:
       # -------------------------------------------------------
-      # Bước 1: Checkout source code
+      # Step 1: Checkout source code
       # -------------------------------------------------------
       - name: 📥 Checkout source code
         uses: actions/checkout@v4
 
       # -------------------------------------------------------
-      # Bước 2: Cài đặt Java 17 (phù hợp với maven.compiler.source=17)
+      # Step 2: Set up Java 17 (matches maven.compiler.release=17)
       # -------------------------------------------------------
       - name: ☕ Set up JDK 17
         uses: actions/setup-java@v4
@@ -38,7 +38,7 @@ jobs:
           distribution: 'temurin'   # Eclipse Temurin (OpenJDK)
 
       # -------------------------------------------------------
-      # Bước 3: Cache Maven dependencies để tăng tốc build
+      # Step 3: Cache Maven dependencies to speed up builds
       # -------------------------------------------------------
       - name: 📦 Cache Maven local repository
         uses: actions/cache@v4
@@ -49,30 +49,30 @@ jobs:
             ${{ runner.os }}-maven-
 
       # -------------------------------------------------------
-      # Bước 4: Compile toàn bộ project (tất cả module)
+      # Step 4: Compile the entire project (all modules)
       # -------------------------------------------------------
       - name: 🔨 Compile project
         run: mvn clean compile --no-transfer-progress
 
       # -------------------------------------------------------
-      # Bước 5: Chạy tất cả Unit Test (JUnit 5)
-      #         --no-transfer-progress: ẩn log download thừa
-      #         -B: batch mode (non-interactive, phù hợp cho CI)
+      # Step 5: Run all Unit Tests (JUnit 5)
+      #         --no-transfer-progress: suppress download progress logs
+      #         -B: batch mode (non-interactive, suitable for CI)
       # -------------------------------------------------------
       - name: 🧪 Run Unit Tests
         run: xvfb-run -a mvn test -B --no-transfer-progress
 
       # -------------------------------------------------------
-      # Bước 6: Kiểm tra Checkstyle
-      #         Chạy riêng để report rõ ràng hơn
-      #         checkstyle:check sẽ FAIL build nếu có vi phạm
+      # Step 6: Run Checkstyle
+      #         Executed separately for clearer reporting;
+      #         checkstyle:check fails the build on any violation
       # -------------------------------------------------------
       - name: 🔍 Run Checkstyle
         run: mvn checkstyle:check -B --no-transfer-progress
 
       # -------------------------------------------------------
-      # Bước 7: Upload báo cáo test nếu test FAIL
-      #         Giúp developer xem log lỗi trực tiếp trên GitHub
+      # Step 7: Upload test reports on failure
+      #         Allows viewing failure logs directly on GitHub
       # -------------------------------------------------------
       - name: 📋 Upload test reports on failure
         if: failure()
@@ -83,7 +83,7 @@ jobs:
           retention-days: 7
 
       # -------------------------------------------------------
-      # Bước 8: Upload báo cáo Checkstyle (luôn upload)
+      # Step 8: Upload Checkstyle report (always)
       # -------------------------------------------------------
       - name: 🔍 Upload Checkstyle report
         if: always()

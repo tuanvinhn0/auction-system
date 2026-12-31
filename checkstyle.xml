@@ -4,26 +4,26 @@
         "https://checkstyle.org/dtds/configuration_1_3.dtd">
 
 <!--
-    Checkstyle configuration cho dự án auction-system
-    Dựa trên Google Java Style Guide (đơn giản hóa cho môi trường học thuật)
-    Tài liệu tham khảo: https://checkstyle.sourceforge.io/checks.html
+    Checkstyle configuration for auction-system
+    Based on the Google Java Style Guide (simplified for academic projects)
+    Reference: https://checkstyle.sourceforge.io/checks.html
 -->
 <module name="Checker">
 
-    <!-- Mã hoá file mã nguồn -->
+    <!-- Source file character encoding -->
     <property name="charset" value="UTF-8"/>
 
-    <!-- Mức độ lỗi mặc định -->
+    <!-- Default violation severity -->
     <property name="severity" value="error"/>
 
-    <!-- Chỉ kiểm tra file Java -->
+    <!-- Check Java files only -->
     <property name="fileExtensions" value="java"/>
 
     <!-- =====================================================
          FILE-LEVEL CHECKS
          ===================================================== -->
 
-    <!-- Cấm dùng Tab, chỉ dùng Space -->
+    <!-- Disallow tab characters; use spaces only -->
     <module name="FileTabCharacter">
         <property name="eachLine" value="true"/>
     </module>
@@ -32,7 +32,7 @@
         <property name="file" value="checkstyle-suppressions.xml"/>
     </module>
 
-    <!-- Độ dài tối đa của 1 dòng code: 120 ký tự -->
+    <!-- Maximum line length: 120 characters -->
     <module name="LineLength">
         <property name="max" value="120"/>
         <property name="ignorePattern" value="^package.*|^import.*|a href|href|https://|https://|ftp://"/>
@@ -41,25 +41,25 @@
     <module name="TreeWalker">
 
         <!-- =====================================================
-             NAMING CONVENTIONS (Quy ước đặt tên)
+             NAMING CONVENTIONS
              ===================================================== -->
 
-        <!-- Tên class phải bắt đầu chữ hoa, PascalCase: AuctionService ✅ -->
+        <!-- Class names must use PascalCase: AuctionService -->
         <module name="TypeName"/>
 
-        <!-- Tên method phải camelCase: placeBid ✅ -->
+        <!-- Method names must use camelCase: placeBid -->
         <module name="MethodName"/>
 
-        <!-- Tên biến phải camelCase: auctionId ✅ -->
+        <!-- Local variable names must use camelCase: auctionId -->
         <module name="LocalVariableName"/>
 
-        <!-- Tên tham số method phải camelCase -->
+        <!-- Method parameter names must use camelCase -->
         <module name="ParameterName"/>
 
-        <!-- Tên hằng số phải UPPER_SNAKE_CASE: MAX_BID_COUNT ✅ -->
+        <!-- Constant names must use UPPER_SNAKE_CASE: MAX_BID_COUNT -->
         <module name="ConstantName"/>
 
-        <!-- Tên package phải viết thường: com.auction.model ✅ -->
+        <!-- Package names must be lowercase: com.auction.model -->
         <module name="PackageName">
             <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
         </module>
@@ -69,48 +69,47 @@
              IMPORTS
              ===================================================== -->
 
-        <!-- Cấm dùng wildcard import: import java.util.* ❌ -->
+        <!-- Disallow wildcard imports: import java.util.* -->
         <module name="AvoidStarImport"/>
 
-        <!-- Cấm import không dùng tới -->
+        <!-- Disallow unused imports -->
         <module name="UnusedImports"/>
 
-        <!-- Cấm import trùng nhau -->
+        <!-- Disallow redundant imports -->
         <module name="RedundantImport"/>
 
 
         <!-- =====================================================
-             JAVADOC (kiểm tra cơ bản, không bắt buộc tất cả)
+             JAVADOC (basic checks, not enforced everywhere)
              ===================================================== -->
 
-        <!-- Javadoc của method public phải có, nhưng ở mức WARNING -->
-        <!-- Tắt để không quá strict với dự án sinh viên -->
+        <!-- Optional Javadoc check for public methods (disabled to stay pragmatic) -->
         <!-- <module name="MissingJavadocMethod"/> -->
 
 
         <!-- =====================================================
-             CODE STRUCTURE (Cấu trúc code)
+             CODE STRUCTURE
              ===================================================== -->
 
-        <!-- Độ dài method tối đa 60 dòng (nới lỏng cho project này) -->
+        <!-- Maximum method length: 80 lines -->
         <module name="MethodLength">
             <property name="max" value="80"/>
         </module>
 
-        <!-- Tối đa 7 tham số trong 1 method -->
+        <!-- Maximum 7 parameters per method -->
         <module name="ParameterNumber">
             <property name="max" value="7"/>
         </module>
 
 
         <!-- =====================================================
-             WHITESPACE (Khoảng trắng)
+             WHITESPACE
              ===================================================== -->
 
-        <!-- Phải có khoảng trắng sau: if, for, while, switch -->
+        <!-- Require whitespace after keywords: if, for, while, switch -->
         <module name="WhitespaceAfter"/>
 
-        <!-- Không dùng khoảng trắng dư thừa ở cuối dòng -->
+        <!-- Disallow trailing whitespace at end of lines -->
         <module name="Regexp">
             <property name="format" value="[ \t]+$"/>
             <property name="illegalPattern" value="true"/>
@@ -119,59 +118,58 @@
 
 
         <!-- =====================================================
-             BLOCKS & BRACES (Ngoặc nhọn)
+             BLOCKS & BRACES
              ===================================================== -->
 
-        <!-- Bắt buộc dùng ngoặc nhọn {} cho if/else/for/while -->
+        <!-- Require braces {} for if/else/for/while -->
         <module name="NeedBraces"/>
 
-        <!-- Ngoặc mở { phải cùng dòng với lệnh -->
+        <!-- Opening brace { must be on the same line -->
         <module name="LeftCurly"/>
 
-        <!-- Ngoặc đóng } phải đúng vị trí -->
+        <!-- Closing brace } must follow standard placement -->
         <module name="RightCurly"/>
 
-        <!-- Không được có block rỗng: catch (Exception e) {} ❌ -->
+        <!-- Disallow empty blocks: catch (Exception e) {} -->
         <module name="EmptyBlock">
             <property name="option" value="text"/>
         </module>
 
 
         <!-- =====================================================
-             COMMON BUGS (Lỗi thường gặp)
+             COMMON BUGS
              ===================================================== -->
 
-        <!-- Cảnh báo nếu equals() không đi kèm hashCode() -->
+        <!-- Warn if equals() is overridden without hashCode() -->
         <module name="EqualsHashCode"/>
 
-        <!-- Cảnh báo nếu dùng == so sánh String -->
-        <!-- Chuỗi luôn phải dùng .equals() -->
+        <!-- Disallow comparing Strings with ==; always use .equals() -->
         <module name="StringLiteralEquality"/>
 
-        <!-- Bắt buộc khai báo biến local phải được dùng -->
-        <!-- <module name="UnusedLocalVariable"/> --> <!-- Yêu cầu checkstyle 10+ -->
+        <!-- Require local variables to be used -->
+        <!-- <module name="UnusedLocalVariable"/> --> <!-- Requires Checkstyle 10+ -->
 
-        <!-- Cấm catch (Exception e) {} rỗng hoàn toàn không xử lý -->
+        <!-- Disallow completely empty catch blocks -->
         <module name="EmptyCatchBlock">
             <property name="exceptionVariableName" value="expected|ignore"/>
         </module>
 
-        <!-- Checkstyle 9.3 không có module UnreachableCode, nên không bật rule này. -->
+        <!-- Checkstyle 9.3 does not include UnreachableCode, so this rule is omitted. -->
 
         <!-- =====================================================
              MISCELLANEOUS
              ===================================================== -->
 
-        <!-- Cấm magic number (trừ -1, 0, 1, 2 là phổ biến) -->
+        <!-- Disallow magic numbers (except common -1, 0, 1, 2) -->
         <module name="MagicNumber">
             <property name="ignoreNumbers" value="-1, 0, 1, 2"/>
             <property name="ignoreAnnotation" value="true"/>
         </module>
 
-        <!-- Modifier phải đúng thứ tự: public static final ... -->
+        <!-- Enforce standard modifier order: public static final ... -->
         <module name="ModifierOrder"/>
 
-        <!-- Cảnh báo modifier dư thừa (vd: public trong interface) -->
+        <!-- Flag redundant modifiers (e.g. public in interfaces) -->
         <module name="RedundantModifier"/>
 
     </module>

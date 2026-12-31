@@ -18,7 +18,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Phiên bản tập trung, dễ nâng cấp sau này -->
+        <!-- Centralized plugin versions for easier upgrades -->
         <checkstyle.plugin.version>3.3.1</checkstyle.plugin.version>
         <compiler.plugin.version>3.11.0</compiler.plugin.version>
         <surefire.plugin.version>3.2.5</surefire.plugin.version>
@@ -27,12 +27,12 @@
 
     <build>
         <pluginManagement>
-            <!-- pluginManagement: khai báo cấu hình cho tất cả sub-module dùng chung -->
+            <!-- pluginManagement: shared plugin configuration across all submodules -->
             <plugins>
                 <!-- ============================================================
                      PLUGIN 2: maven-surefire-plugin
-                     Bắt buộc khai báo để JUnit 5 chạy đúng với mvn test
-                     (Maven mặc định dùng JUnit 4, cần plugin v3+ cho JUnit 5)
+                     Required for JUnit 5 to run properly with mvn test
+                     (Maven defaults to JUnit 4; v3+ is required for JUnit 5)
                      ============================================================ -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -58,8 +58,8 @@
         <plugins>
             <!-- ============================================================
                  PLUGIN 1: maven-checkstyle-plugin
-                 Kiểm tra code convention theo file checkstyle.xml ở root
-                 Chạy: mvn checkstyle:check
+                 Enforces code style rules defined in root checkstyle.xml
+                 Run: mvn checkstyle:check
                  ============================================================ -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -73,20 +73,20 @@
                     </dependency>
                 </dependencies>
                 <configuration>
-                    <!-- Trỏ đến file rule đặt ở thư mục gốc project -->
+                    <!-- Point to the rule file at the project root -->
                     <configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
-                    <!-- Bao gồm cả file test khi kiểm tra -->
+                    <!-- Include test sources when checking -->
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <!-- Build FAIL ngay lập tức nếu có vi phạm -->
+                    <!-- Fail the build immediately on any violation -->
                     <failsOnError>true</failsOnError>
-                    <!-- Hiển thị vi phạm trên console (không cần mở file report) -->
+                    <!-- Print violations directly to the console -->
                     <consoleOutput>true</consoleOutput>
-                    <!-- Tạo report HTML tại target/checkstyle-result.xml -->
+                    <!-- Generate XML report at target/checkstyle-result.xml -->
                     <outputFile>${project.build.directory}/checkstyle-result.xml</outputFile>
                 </configuration>
                 <executions>
                     <execution>
-                        <!-- Gắn vào phase 'validate' để chạy kiểm tra sớm nhất -->
+                        <!-- Bound to the 'validate' phase to fail fast -->
                         <id>checkstyle-validate</id>
                         <phase>validate</phase>
                         <goals>
