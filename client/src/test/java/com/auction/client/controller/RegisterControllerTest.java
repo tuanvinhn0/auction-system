@@ -54,11 +54,11 @@ class RegisterControllerTest {
 
             setForm(controller, "", "pw", "pw", "Bidder");
             invoke(controller, "handleRegister", new Object[] {null});
-            assertEquals("Vui lòng nhập đầy đủ thông tin!", message(controller).getText());
+            assertEquals("Please fill in all required fields!", message(controller).getText());
 
             setForm(controller, "alice", "pw1", "pw2", "Seller");
             invoke(controller, "handleRegister", new Object[] {null});
-            assertEquals("Mật khẩu xác nhận không khớp!", message(controller).getText());
+            assertEquals("Password confirmation does not match!", message(controller).getText());
         });
     }
 
@@ -71,7 +71,7 @@ class RegisterControllerTest {
             setForm(controller, "alice", "pw", "pw", "Bidder");
             invoke(controller, "handleRegister", new Object[] {null});
 
-            assertEquals("Lỗi kết nối: Server không khả dụng.", message(controller).getText());
+            assertEquals("Connection error: Server is unavailable.", message(controller).getText());
             assertEquals(Color.RED, message(controller).getTextFill());
         });
     }
@@ -84,7 +84,7 @@ class RegisterControllerTest {
             ((Button) getField(controller, "backButton")).setDisable(true);
 
             invoke(controller, "handleRegisterResponse", "alice", "Bidder", new SuccessResponse("ok"));
-            assertEquals("ok. Hãy quay lại để đăng nhập.", message(controller).getText());
+            assertEquals("ok. Please go back to sign in.", message(controller).getText());
             assertEquals(Color.GREEN, message(controller).getTextFill());
             assertFalseButtonDisabled(controller);
 
@@ -98,7 +98,7 @@ class RegisterControllerTest {
             ((Button) getField(controller, "registerButton")).setDisable(true);
             ((Button) getField(controller, "backButton")).setDisable(true);
             invoke(controller, "handleRegisterResponse", "alice", "Bidder", new Object());
-            assertEquals("Phản hồi đăng ký không hợp lệ!", message(controller).getText());
+            assertEquals("Invalid registration response!", message(controller).getText());
             assertEquals(Color.RED, message(controller).getTextFill());
             assertFalseButtonDisabled(controller);
         });

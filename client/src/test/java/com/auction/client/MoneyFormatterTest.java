@@ -17,9 +17,9 @@ class MoneyFormatterTest {
     }
 
     @Test
-    void formatCompactVndUsesTrieuAndTy() {
-        assertEquals("100 triệu", MoneyFormatter.formatCompactVnd(100_000_000));
-        assertEquals("1,25 tỷ", MoneyFormatter.formatCompactVnd(1_250_000_000));
+    void formatCompactVndUsesMillionAndBillion() {
+        assertEquals("100M VND", MoneyFormatter.formatCompactVnd(100_000_000));
+        assertEquals("1,25B VND", MoneyFormatter.formatCompactVnd(1_250_000_000));
         assertEquals("950.000 VND", MoneyFormatter.formatCompactVnd(950_000));
     }
 }

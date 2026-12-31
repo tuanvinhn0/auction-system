@@ -143,7 +143,7 @@ class CreateAuctionDialogControllerTest {
 
             combo(controller).setValue(null);
             invoke(controller, "updateStartPriceDisplay");
-            assertEquals("Chọn item hợp lệ", price(controller).getText());
+            assertEquals("Select a valid item", price(controller).getText());
         });
     }
 

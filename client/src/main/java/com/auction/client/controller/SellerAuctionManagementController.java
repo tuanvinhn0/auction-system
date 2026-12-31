@@ -179,7 +179,7 @@ public class SellerAuctionManagementController {
         setFormDisabled(auction.getStatus() != AuctionStatus.OPEN);
         messageLabel.setText(auction.getStatus() == AuctionStatus.OPEN
                 ? ""
-                : "Chỉ Auction OPEN mới được sửa/xóa.");
+                : "Only OPEN auctions can be edited or deleted.");
         if (auctionTable != null) {
             auctionTable.refresh();
         }
@@ -195,25 +195,25 @@ public class SellerAuctionManagementController {
         LocalDateTime end = parseTime(endField.getText());
         Double minStep = parseMinStep();
         if (start == null || end == null) {
-            messageLabel.setText("Thời gian phải có dạng yyyy-MM-dd HH:mm.");
+            messageLabel.setText("Time must follow the format yyyy-MM-dd HH:mm.");
             return;
         }
         if (!start.isAfter(LocalDateTime.now())) {
-            messageLabel.setText("Thời gian bắt đầu phải ở tương lai.");
+            messageLabel.setText("Start time must be in the future.");
             return;
         }
         if (!end.isAfter(start)) {
-            messageLabel.setText("Thời gian kết thúc phải sau thời gian bắt đầu.");
+            messageLabel.setText("End time must be after start time.");
             return;
         }
         if (minStep == null) {
-            messageLabel.setText("Bước nhảy tối thiểu phải là số lớn hơn 0.");
+            messageLabel.setText("Minimum bid step must be a number greater than 0.");
             return;
         }
 
         sendRequest(
                 new UpdateAuctionRequest(row.auction().getId(), start, end, minStep),
-                "Cập nhật Auction thành công."
+                "Auction updated successfully."
         );
     }
 
@@ -225,13 +225,13 @@ public class SellerAuctionManagementController {
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         DialogStyleUtil.styleAlert(confirm);
-        confirm.setTitle("Xóa Auction");
+        confirm.setTitle("Delete Auction");
         confirm.setHeaderText(null);
-        confirm.setContentText("Xóa Auction #" + row.displayId() + "?");
+        confirm.setContentText("Delete Auction #" + row.displayId() + "?");
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
-        sendRequest(new DeleteAuctionRequest(row.auction().getId()), "Xóa Auction thành công.");
+        sendRequest(new DeleteAuctionRequest(row.auction().getId()), "Auction deleted successfully.");
     }
 
     @FXML
@@ -241,7 +241,7 @@ public class SellerAuctionManagementController {
 
     private void sendRequest(Object request, String successMessage) {
         if (client == null || !client.isConnected()) {
-            messageLabel.setText("Không kết nối được Server.");
+            messageLabel.setText("Unable to connect to the server.");
             return;
         }
         setBusy(true);
@@ -254,9 +254,9 @@ public class SellerAuctionManagementController {
                     onChangedCallback.run();
                 }
             } else if (response instanceof ErrorResponse error) {
-                messageLabel.setText("Lỗi: " + error.message());
+                messageLabel.setText("Error: " + error.message());
             } else {
-                messageLabel.setText("Phản hồi Server không hợp lệ.");
+                messageLabel.setText("Invalid server response.");
             }
         }), TIMEOUT_SECONDS);
     }

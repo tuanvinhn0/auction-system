@@ -109,7 +109,7 @@ class DashboardControllerTest {
         assertEquals("Bob", invoke(controller, "formatBidderName", 8L));
         assertEquals("Alice", invoke(controller, "formatBidderName", 9L));
         assertEquals("User 7", invoke(controller, "formatBidderName", 7L));
-        assertEquals("Ẩn danh", invoke(controller, "formatBidderName", (Long) null));
+        assertEquals("Anonymous", invoke(controller, "formatBidderName", (Long) null));
     }
 
 

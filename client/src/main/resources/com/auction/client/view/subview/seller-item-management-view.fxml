@@ -21,10 +21,10 @@
                 <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
             </padding>
             <children>
-                <Label styleClass="subview-title" text="Quản lý sản phẩm" />
+                <Label styleClass="subview-title" text="Manage Items" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="editItemButton" minWidth="108.0" mnemonicParsing="false" onAction="#handleEditItem" styleClass="button-secondary" text="Chỉnh sửa" />
-                <Button minWidth="108.0" mnemonicParsing="false" onAction="#handleCreateItem" styleClass="button-primary" text="Tạo mới" />
+                <Button fx:id="editItemButton" minWidth="108.0" mnemonicParsing="false" onAction="#handleEditItem" styleClass="button-secondary" text="Edit" />
+                <Button minWidth="108.0" mnemonicParsing="false" onAction="#handleCreateItem" styleClass="button-primary" text="Create New" />
             </children>
         </HBox>
         <VBox spacing="10.0" styleClass="dashboard-panel" VBox.vgrow="ALWAYS">
@@ -35,9 +35,9 @@
                 <TableView fx:id="itemTable" styleClass="dashboard-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="idColumn" prefWidth="70.0" styleClass="column-id-center" text="ID" />
-                        <TableColumn fx:id="nameColumn" prefWidth="220.0" styleClass="column-name-left" text="Tên sản phẩm" />
-                        <TableColumn fx:id="descriptionColumn" prefWidth="360.0" styleClass="column-description-left" text="Mô tả" />
-                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="Trạng thái" />
+                        <TableColumn fx:id="nameColumn" prefWidth="220.0" styleClass="column-name-left" text="Item Name" />
+                        <TableColumn fx:id="descriptionColumn" prefWidth="360.0" styleClass="column-description-left" text="Description" />
+                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="Status" />
                     </columns>
                 </TableView>
             </children>

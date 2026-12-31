@@ -187,7 +187,7 @@ class SellerAuctionManagementControllerTest {
         });
         waitForFxQueue();
         runOnFxThread(() -> {
-            assertEquals("Phản hồi Server không hợp lệ.", ((Label) getField(controller, "messageLabel")).getText());
+            assertEquals("Invalid server response.", ((Label) getField(controller, "messageLabel")).getText());
             assertFalse(((Button) getField(controller, "saveButton")).isDisable());
             assertFalse(((Button) getField(controller, "deleteButton")).isDisable());
         });
@@ -212,7 +212,7 @@ class SellerAuctionManagementControllerTest {
         });
         waitForFxQueue();
         runOnFxThread(() -> {
-            assertEquals("Lỗi: bad input", ((Label) getField(controller, "messageLabel")).getText());
+            assertEquals("Error: bad input", ((Label) getField(controller, "messageLabel")).getText());
             assertFalse(((Button) getField(controller, "saveButton")).isDisable());
             assertFalse(((Button) getField(controller, "deleteButton")).isDisable());
         });

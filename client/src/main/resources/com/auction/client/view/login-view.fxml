@@ -26,12 +26,12 @@
                         <String fx:value="login-icon-badge" />
                      </styleClass>
                   </Label>
-                  <Label text="HỆ THỐNG ĐẤU GIÁ" textOverrun="CLIP">
+                  <Label text="AUCTION SYSTEM" textOverrun="CLIP">
                      <styleClass>
                         <String fx:value="login-title" />
                      </styleClass>
                   </Label>
-                  <Label alignment="CENTER" maxWidth="230.0" text="ĐĂNG NHẬP ĐỂ QUẢN LÝ VÀ THAM GIA&#10;PHIÊN ĐẤU GIÁ" textAlignment="CENTER">
+                  <Label alignment="CENTER" maxWidth="280.0" text="SIGN IN TO MANAGE AND JOIN&#10;LIVE AUCTIONS" textAlignment="CENTER">
                      <styleClass>
                         <String fx:value="login-subtitle" />
                      </styleClass>
@@ -48,7 +48,7 @@
                                     <String fx:value="login-input-icon" />
                                  </styleClass>
                               </Label>
-                              <TextField fx:id="usernameField" minHeight="44.0" prefHeight="44.0" promptText="Tên đăng nhập">
+                              <TextField fx:id="usernameField" minHeight="44.0" prefHeight="44.0" promptText="Username">
                                  <styleClass>
                                     <String fx:value="login-input" />
                                  </styleClass>
@@ -65,7 +65,7 @@
                                     <String fx:value="login-input-icon" />
                                  </styleClass>
                               </Label>
-                              <PasswordField fx:id="passwordField" minHeight="44.0" prefHeight="44.0" promptText="Mật khẩu">
+                              <PasswordField fx:id="passwordField" minHeight="44.0" prefHeight="44.0" promptText="Password">
                                  <styleClass>
                                     <String fx:value="login-input" />
                                  </styleClass>
@@ -79,12 +79,12 @@
                         <String fx:value="login-button-stack" />
                      </styleClass>
                      <children>
-                        <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefHeight="44.0" prefWidth="336.0" text="Đăng nhập">
+                        <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefHeight="44.0" prefWidth="336.0" text="Sign In">
                            <styleClass>
                               <String fx:value="login-button-primary" />
                            </styleClass>
                         </Button>
-                        <Button fx:id="registerButton" mnemonicParsing="false" onAction="#handleGoToRegister" prefHeight="44.0" prefWidth="336.0" text="Đăng ký">
+                        <Button fx:id="registerButton" mnemonicParsing="false" onAction="#handleGoToRegister" prefHeight="44.0" prefWidth="336.0" text="Create Account">
                            <styleClass>
                               <String fx:value="login-button-secondary" />
                            </styleClass>

@@ -49,12 +49,12 @@ class AdminUserManagementControllerTest {
         assertEquals("alice", activeRow.usernameProperty().get());
         assertEquals("a@test.local", activeRow.emailProperty().get());
         assertEquals("BIDDER", activeRow.roleProperty().get());
-        assertEquals("Hoạt động", activeRow.statusProperty().get());
+        assertEquals("Active", activeRow.statusProperty().get());
         assertEquals(11L, activeRow.getId());
         assertFalse(activeRow.isBanned());
         assertEquals("BIDDER", activeRow.getRole());
 
-        assertEquals("Bị khóa", bannedRow.statusProperty().get());
+        assertEquals("Banned", bannedRow.statusProperty().get());
         assertTrue(bannedRow.isBanned());
         assertEquals("SELLER", bannedRow.getRole());
     }
@@ -74,7 +74,7 @@ class AdminUserManagementControllerTest {
             TableView<AdminUserManagementController.UserRow> table = table(controller);
             assertEquals(3, table.getItems().size());
             assertEquals("admin", table.getItems().get(0).usernameProperty().get());
-            assertEquals("Bị khóa", table.getItems().get(1).statusProperty().get());
+            assertEquals("Banned", table.getItems().get(1).statusProperty().get());
             assertEquals("BIDDER", table.getItems().get(2).roleProperty().get());
         });
     }
@@ -113,11 +113,11 @@ class AdminUserManagementControllerTest {
 
             table(controller).getSelectionModel().select(1);
             assertFalse(toggleBanButton.isDisable());
-            assertEquals("Mở khóa", toggleBanButton.getText());
+            assertEquals("Unban", toggleBanButton.getText());
 
             table(controller).getSelectionModel().select(2);
             assertFalse(toggleBanButton.isDisable());
-            assertEquals("Khóa tài khoản", toggleBanButton.getText());
+            assertEquals("Ban Account", toggleBanButton.getText());
         });
     }
 

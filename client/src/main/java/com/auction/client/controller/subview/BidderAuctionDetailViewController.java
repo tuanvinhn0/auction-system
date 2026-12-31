@@ -68,7 +68,7 @@ public class BidderAuctionDetailViewController {
         currentPriceCaptionLabel.setText(viewModel.currentPriceCaption());
         currentPriceLabel.setText(viewModel.currentPrice());
         currentPriceLabel.setTooltip(createMoneyTooltip(viewModel.currentPriceTooltip()));
-        minStepLabel.setText("Bước nhảy tối thiểu: " + viewModel.minStep());
+        minStepLabel.setText("Minimum bid step: " + viewModel.minStep());
         minStepLabel.setTooltip(createMoneyTooltip(viewModel.minStepTooltip()));
         categoryLabel.setText(viewModel.category());
         startingPriceLabel.setText(viewModel.startingPrice());
@@ -169,7 +169,7 @@ public class BidderAuctionDetailViewController {
         bidHistoryContainer.getChildren().clear();
         if (viewModel.bidHistoryRows().isEmpty()) {
             bidHistoryContainer.setAlignment(Pos.CENTER);
-            Label empty = new Label("Chưa có lượt đặt giá nào");
+            Label empty = new Label("No bids placed yet");
             empty.getStyleClass().add("bid-history-empty");
             bidHistoryContainer.getChildren().add(empty);
             return;
@@ -209,12 +209,12 @@ public class BidderAuctionDetailViewController {
     private void renderAutoBid(BidderAuctionDetailViewModel viewModel) {
         autoBidToggleButton.getStyleClass().removeAll("button-primary", "button-secondary", "button-danger");
         if (viewModel.autoBidEnabled()) {
-            autoBidToggleButton.setText("Tắt Auto-bid");
+            autoBidToggleButton.setText("Disable Auto-bid");
             autoBidToggleButton.getStyleClass().add("button-danger");
             maxPriceField.setText(viewModel.autoBidMaxAmount());
             maxPriceField.setDisable(true);
         } else {
-            autoBidToggleButton.setText("Bật Auto-bid");
+            autoBidToggleButton.setText("Enable Auto-bid");
             autoBidToggleButton.getStyleClass().add("button-secondary");
             maxPriceField.setDisable(false);
         }

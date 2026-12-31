@@ -54,17 +54,17 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            showMessage("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", MESSAGE_ERROR_CLASS);
+            showMessage("Please enter both username and password!", MESSAGE_ERROR_CLASS);
             return;
         }
 
         Client client = MainApp.getGlobalClient();
         if (client == null || !client.isConnected()) {
-            showMessage("Không thể kết nối Server!", MESSAGE_ERROR_CLASS);
+            showMessage("Unable to connect to the server!", MESSAGE_ERROR_CLASS);
             return;
         }
 
-        showMessage("Đang đăng nhập...", MESSAGE_INFO_CLASS);
+        showMessage("Signing in...", MESSAGE_INFO_CLASS);
         client.sendRequestWithTimeout(new LoginRequest(username, password), response -> {
             Platform.runLater(() -> handleLoginResponse(event, response));
         }, TIMEOUT_SECONDS);
@@ -78,7 +78,7 @@ public class LoginController {
         } else if (response instanceof ErrorResponse error) {
             showMessage(error.message(), MESSAGE_ERROR_CLASS);
         } else {
-            showMessage("Phản hồi đăng nhập không hợp lệ!", MESSAGE_ERROR_CLASS);
+            showMessage("Invalid login response!", MESSAGE_ERROR_CLASS);
         }
     }
 
@@ -93,7 +93,7 @@ public class LoginController {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             SceneNavigator.switchScenePreserveWindowState(stage, root, "Auction System - Dashboard");
         } catch (IOException e) {
-            showMessage("Lỗi: Không thể tải màn hình hợp lệ!", MESSAGE_ERROR_CLASS);
+            showMessage("Error: Unable to load the dashboard screen!", MESSAGE_ERROR_CLASS);
             e.printStackTrace();
         }
     }
@@ -105,9 +105,9 @@ public class LoginController {
             Parent root = loader.load();
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            SceneNavigator.switchScenePreserveWindowState(stage, root, "Auction System - Dang ky");
+            SceneNavigator.switchScenePreserveWindowState(stage, root, "Auction System - Register");
         } catch (IOException e) {
-            showMessage("Không thể tải màn hình đăng ký!", MESSAGE_ERROR_CLASS);
+            showMessage("Unable to load the registration screen!", MESSAGE_ERROR_CLASS);
             e.printStackTrace();
         }
     }

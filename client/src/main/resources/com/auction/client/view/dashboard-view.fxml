@@ -27,7 +27,7 @@
                     </padding>
                     <children>
                         <Label text="⚖" styleClass="sidebar-logo-icon" />
-                        <Label text="HỆ THỐNG ĐẤU GIÁ" styleClass="sidebar-logo-text" />
+                        <Label text="AUCTION SYSTEM" styleClass="sidebar-logo-text" />
 
                         <VBox spacing="8.0" styleClass="sidebar-menu-wrap">
                             <children>
@@ -40,25 +40,25 @@
                                 <HBox fx:id="menuSellerItemsLabel" alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-menu-item" onMouseClicked="#handleSellerItemsMenuClick">
                                     <children>
                                         <FontIcon iconLiteral="fas-box-open" styleClass="sidebar-menu-icon" />
-                                        <Label text="Quản lý sản phẩm" styleClass="sidebar-menu-text" />
+                                        <Label text="Manage Items" styleClass="sidebar-menu-text" />
                                     </children>
                                 </HBox>
                                 <HBox fx:id="menuSellerAuctionsLabel" alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-menu-item" onMouseClicked="#handleSellerAuctionsMenuClick">
                                     <children>
                                         <FontIcon iconLiteral="fas-gavel" styleClass="sidebar-menu-icon" />
-                                        <Label text="Quản lý Auction" styleClass="sidebar-menu-text" />
+                                        <Label text="Manage Auctions" styleClass="sidebar-menu-text" />
                                     </children>
                                 </HBox>
                                 <HBox fx:id="menuAdminUsersLabel" alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-menu-item" onMouseClicked="#handleManageUsers">
                                     <children>
                                         <FontIcon iconLiteral="fas-users" styleClass="sidebar-menu-icon" />
-                                        <Label fx:id="menuAdminUsersTextLabel" text="Quản lý người dùng" styleClass="sidebar-menu-text" />
+                                        <Label fx:id="menuAdminUsersTextLabel" text="Manage Users" styleClass="sidebar-menu-text" />
                                     </children>
                                 </HBox>
                                 <HBox fx:id="menuBidderHistoryLabel" alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-menu-item" onMouseClicked="#handleBidderHistoryMenuClick">
                                     <children>
                                         <FontIcon iconLiteral="fas-history" styleClass="sidebar-menu-icon" />
-                                        <Label text="Lịch sử đấu giá" styleClass="sidebar-menu-text" />
+                                        <Label text="Bid History" styleClass="sidebar-menu-text" />
                                     </children>
                                 </HBox>
                             </children>
@@ -73,12 +73,12 @@
                             <children>
                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                     <children>
-                                        <Label fx:id="userRoleLabel" text="BÁN HÀNG: seller" styleClass="header-role-text" />
+                                        <Label fx:id="userRoleLabel" text="SELLER" styleClass="header-role-text" />
                                         <Label text="◉" styleClass="profile-dot" />
                                         <Label fx:id="userInfoLabel" text="user" styleClass="dashboard-subtitle" />
                                     </children>
                                 </HBox>
-                                <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#handleLogout" text="Đăng xuất" styleClass="button-logout" maxWidth="1.7976931348623157E308" />
+                                <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#handleLogout" text="Sign Out" styleClass="button-logout" maxWidth="1.7976931348623157E308" />
                             </children>
                         </VBox>
                     </children>

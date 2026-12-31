@@ -16,24 +16,23 @@ public class MainApp extends Application {
     public static final int WIDTH = 800;
     public static final int HEIGHT = 500;
 
-    // Client Global - truy cập từ mọi Controller thông qua MainApp.getGlobalClient()
+    // Global client instance accessible from all controllers via MainApp.getGlobalClient()
     private static Client globalClient;
     private static User currentUser;
     private static final Map<Long, Item> CREATED_ITEMS = new LinkedHashMap<>();
 
     @Override
     public void start(Stage stage) throws Exception {
-        // Khởi tạo kết nối Socket
+        // Initialize socket connection
         globalClient = new Client();
 
-        // Kiểm tra kết nối
+        // Check connection status
         if (!globalClient.isConnected()) {
-            System.err.println("WARNING: Client không thể kết nối đến Server!");
-            System.err.println("Vui lòng khởi động Server trước khi chạy Client.");
-            System.err.println("Server cần chạy trên port " + com.auction.util.AppConstant.SERVER_PORT);
+            System.err.println("WARNING: Client could not connect to the server!");
+            System.err.println("Please start the server before running the client.");
+            System.err.println("The server must be running on port " + com.auction.util.AppConstant.SERVER_PORT);
         }
 
-        // Lưu ý: Đường dẫn phải khớp với tên file fxml bạn tạo ở Bước 1
         FXMLLoader fxmlLoader = new FXMLLoader(MainApp.class.getResource("/com/auction/client/view/login-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), WIDTH, HEIGHT);
         stage.setTitle("Auction System - Login");

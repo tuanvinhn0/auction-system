@@ -92,28 +92,28 @@ public class AdminUserManagementViewController {
     private void handleToggleBan(ActionEvent event) {
         UserRow selected = userTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showError("Vui lòng chọn một người dùng!");
+            showError("Please select a user!");
             return;
         }
         if ("ADMIN".equalsIgnoreCase(selected.getRole())) {
-            showError("Không thể khóa tài khoản admin!");
+            showError("Cannot ban an admin account!");
             return;
         }
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
 
         boolean newBanStatus = !selected.isBanned();
-        String actionText = newBanStatus ? "khóa" : "mở khóa";
+        String actionText = newBanStatus ? "ban" : "unban";
 
         Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
         DialogStyleUtil.styleAlert(confirmAlert);
-        confirmAlert.setTitle("Xác nhận cập nhật tài khoản");
+        confirmAlert.setTitle("Confirm Account Update");
         confirmAlert.setHeaderText(null);
         confirmAlert.setContentText(
-                "Bạn có chắc chắn muốn " + actionText + " tài khoản '"
-                        + selected.usernameProperty().get() + "' không?"
+                "Are you sure you want to " + actionText + " account '"
+                        + selected.usernameProperty().get() + "'?"
         );
         confirmAlert.showAndWait().ifPresent(buttonType -> {
             if (buttonType != javafx.scene.control.ButtonType.OK) {
@@ -122,12 +122,12 @@ public class AdminUserManagementViewController {
             client.sendRequestWithTimeout(new BanUserRequest(selected.getId(), newBanStatus), response -> {
                 Platform.runLater(() -> {
                     if (response instanceof SuccessResponse) {
-                        showInfo("Thành công", "Đã cập nhật trạng thái tài khoản thành công!");
+                        showInfo("Success", "Account status updated successfully!");
                         loadUsers();
                     } else if (response instanceof ErrorResponse error) {
-                        showError("Lỗi: " + error.message());
+                        showError("Error: " + error.message());
                     } else {
-                        showError("Phản hồi không hợp lệ!");
+                        showError("Invalid server response!");
                     }
                 });
             }, TIMEOUT_SECONDS);
@@ -136,7 +136,7 @@ public class AdminUserManagementViewController {
 
     private void loadUsers() {
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
 
@@ -150,9 +150,9 @@ public class AdminUserManagementViewController {
             allUsers = List.copyOf(getUsersResponse.users());
             applyFilter();
         } else if (response instanceof ErrorResponse error) {
-            showError("Lỗi tải người dùng: " + error.message());
+            showError("Failed to load users: " + error.message());
         } else {
-            showError("Phản hồi không hợp lệ!");
+            showError("Invalid server response!");
         }
     }
 
@@ -190,22 +190,22 @@ public class AdminUserManagementViewController {
     private void updateToggleButton(UserRow selected) {
         if (selected == null) {
             toggleBanButton.setDisable(true);
-            toggleBanButton.setText("Khóa / Mở khóa");
+            toggleBanButton.setText("Ban / Unban");
             return;
         }
         if ("ADMIN".equalsIgnoreCase(selected.getRole())) {
             toggleBanButton.setDisable(true);
-            toggleBanButton.setText("Khóa / Mở khóa");
+            toggleBanButton.setText("Ban / Unban");
             return;
         }
         toggleBanButton.setDisable(false);
-        toggleBanButton.setText(selected.isBanned() ? "Mở khóa" : "Khóa tài khoản");
+        toggleBanButton.setText(selected.isBanned() ? "Unban" : "Ban Account");
     }
 
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         DialogStyleUtil.styleAlert(alert);
-        alert.setTitle("Lỗi");
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
@@ -248,8 +248,8 @@ public class AdminUserManagementViewController {
 
     private String statusStyleClass(String status) {
         return switch (status) {
-            case "Hoạt động" -> "status-running";
-            case "Bị khóa" -> "status-canceled";
+            case "Active" -> "status-running";
+            case "Banned" -> "status-canceled";
             default -> "status-unknown";
         };
     }
@@ -272,7 +272,7 @@ public class AdminUserManagementViewController {
             this.username = new SimpleStringProperty(user.username());
             this.email = new SimpleStringProperty(user.email());
             this.role = new SimpleStringProperty(user.role());
-            this.status = new SimpleStringProperty(user.banned() ? "Bị khóa" : "Hoạt động");
+            this.status = new SimpleStringProperty(user.banned() ? "Banned" : "Active");
         }
 
         public SimpleStringProperty idProperty() {

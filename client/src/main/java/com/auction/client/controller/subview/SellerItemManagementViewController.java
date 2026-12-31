@@ -89,7 +89,7 @@ public class SellerItemManagementViewController {
         if (item == null || item.getId() == null || viewModel == null) {
             return "N/A";
         }
-        return viewModel.assignedItemIds().contains(item.getId()) ? "Đã gán Auction" : "Chưa gán Auction";
+        return viewModel.assignedItemIds().contains(item.getId()) ? "Assigned" : "Available";
     }
 
     private TableCell<Item, String> createStatusCell() {
@@ -119,8 +119,8 @@ public class SellerItemManagementViewController {
 
     private String statusStyleClass(String status) {
         return switch (status) {
-            case "Đã gán Auction" -> "status-paid";
-            case "Chưa gán Auction" -> "status-open";
+            case "Assigned" -> "status-paid";
+            case "Available" -> "status-open";
             default -> "status-unknown";
         };
     }

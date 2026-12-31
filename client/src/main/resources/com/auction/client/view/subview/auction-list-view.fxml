@@ -24,13 +24,13 @@
                 <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
             </padding>
             <children>
-                <Label fx:id="titleLabel" text="Danh sách phiên đấu giá" styleClass="subview-title" />
+                <Label fx:id="titleLabel" text="Auctions" styleClass="subview-title" />
                 <Region HBox.hgrow="ALWAYS" />
-                <TextField fx:id="searchField" onAction="#handleSearch" promptText="Tìm kiếm tên sản phẩm..." styleClass="dashboard-input" minWidth="250.0" prefWidth="320.0" />
-                <Button mnemonicParsing="false" onAction="#handleSearch" text="Tìm kiếm" styleClass="button-primary" minWidth="108.0" />
+                <TextField fx:id="searchField" onAction="#handleSearch" promptText="Search item name..." styleClass="dashboard-input" minWidth="250.0" prefWidth="320.0" />
+                <Button mnemonicParsing="false" onAction="#handleSearch" text="Search" styleClass="button-primary" minWidth="108.0" />
                 <ComboBox fx:id="statusFilterComboBox" promptText="ALL" styleClass="dashboard-combo" prefWidth="122.0" minWidth="110.0" />
-                <Button mnemonicParsing="false" onAction="#handleRefresh" text="Làm mới" styleClass="button-secondary" minWidth="98.0" />
-                <Button fx:id="deleteAuctionButton" mnemonicParsing="false" onAction="#handleDeleteAuction" text="Hủy / Xóa phiên" styleClass="button-danger" minWidth="132.0" />
+                <Button mnemonicParsing="false" onAction="#handleRefresh" text="Refresh" styleClass="button-secondary" minWidth="98.0" />
+                <Button fx:id="deleteAuctionButton" mnemonicParsing="false" onAction="#handleDeleteAuction" text="Cancel / Delete" styleClass="button-danger" minWidth="132.0" />
             </children>
         </HBox>
 
@@ -42,12 +42,12 @@
                 <TableView fx:id="auctionTable" styleClass="dashboard-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="idColumn" prefWidth="70.0" styleClass="column-id-center" text="ID" />
-                        <TableColumn fx:id="nameColumn" prefWidth="220.0" styleClass="column-name-left" text="Tên sản phẩm" />
-                        <TableColumn fx:id="currentPriceColumn" prefWidth="150.0" styleClass="column-money-right" text="Giá hiện tại" />
-                        <TableColumn fx:id="leaderColumn" prefWidth="160.0" styleClass="column-leader-center" text="Người dẫn đầu" />
-                        <TableColumn fx:id="minStepColumn" prefWidth="140.0" styleClass="column-money-right" text="Bước nhảy" />
-                        <TableColumn fx:id="timeColumn" prefWidth="175.0" styleClass="column-time-center" text="Thời gian kết thúc" />
-                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="TRẠNG THÁI" />
+                        <TableColumn fx:id="nameColumn" prefWidth="220.0" styleClass="column-name-left" text="Item Name" />
+                        <TableColumn fx:id="currentPriceColumn" prefWidth="150.0" styleClass="column-money-right" text="Current Price" />
+                        <TableColumn fx:id="leaderColumn" prefWidth="160.0" styleClass="column-leader-center" text="Leading Bidder" />
+                        <TableColumn fx:id="minStepColumn" prefWidth="140.0" styleClass="column-money-right" text="Min Step" />
+                        <TableColumn fx:id="timeColumn" prefWidth="175.0" styleClass="column-time-center" text="End Time" />
+                        <TableColumn fx:id="statusColumn" prefWidth="160.0" styleClass="column-status-center" text="STATUS" />
                     </columns>
                 </TableView>
             </children>

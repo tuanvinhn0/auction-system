@@ -67,8 +67,8 @@ public class CreateAuctionDialogController {
         ));
 
         itemComboBox.setEditable(false);
-        itemComboBox.setPromptText("Chọn sản phẩm chưa gán Auction");
-        minStepField.setPromptText("Nhập bước nhảy tối thiểu");
+        itemComboBox.setPromptText("Select an unassigned item");
+        minStepField.setPromptText("Enter minimum bid step");
         enableSpinnerEditing(durationSpinner);
         enableSpinnerEditing(startHourSpinner);
         enableSpinnerEditing(startMinuteSpinner);
@@ -113,7 +113,7 @@ public class CreateAuctionDialogController {
             updateStartPriceDisplay();
         } else {
             itemComboBox.setValue(null);
-            startPriceLabel.setText("Không có sản phẩm chưa gán Auction");
+            startPriceLabel.setText("No unassigned items available");
         }
     }
 
@@ -123,9 +123,9 @@ public class CreateAuctionDialogController {
         if (item != null) {
             startPriceLabel.setText(MoneyFormatter.formatVnd(item.getStartingPrice()));
         } else if (itemId != null) {
-            startPriceLabel.setText("Item #" + itemId + " (chưa có chi tiết trong Client)");
+            startPriceLabel.setText("Item #" + itemId + " (details not cached on client)");
         } else {
-            startPriceLabel.setText("Chọn item hợp lệ");
+            startPriceLabel.setText("Select a valid item");
         }
     }
 
@@ -133,30 +133,30 @@ public class CreateAuctionDialogController {
     private void handleSubmit(ActionEvent event) {
         Long itemId = parseSelectedItemId();
         if (itemId == null) {
-            errorLabel.setText("Vui lòng chọn Item chưa gán Auction!");
+            errorLabel.setText("Please select an unassigned item!");
             return;
         }
 
         if (client == null || !client.isConnected()) {
-            errorLabel.setText("Lỗi kết nối Server!");
+            errorLabel.setText("Server connection error!");
             return;
         }
 
         int duration = durationSpinner.getValue();
         if (duration <= 0) {
-            errorLabel.setText("Thời gian phải lớn hơn 0!");
+            errorLabel.setText("Duration must be greater than 0!");
             return;
         }
 
         Double minStep = parseMinStep();
         if (minStep == null) {
-            errorLabel.setText("Bước nhảy tối thiểu phải là số lớn hơn 0!");
+            errorLabel.setText("Minimum bid step must be a number greater than 0!");
             return;
         }
 
         LocalDateTime startTime = buildStartTime();
         if (startTime == null) {
-            errorLabel.setText("Thời gian bắt đầu phải ở tương lai!");
+            errorLabel.setText("Start time must be in the future!");
             return;
         }
 
@@ -187,9 +187,9 @@ public class CreateAuctionDialogController {
             }
             closeDialog();
         } else if (response instanceof ErrorResponse error) {
-            errorLabel.setText("Lỗi: " + error.message());
+            errorLabel.setText("Error: " + error.message());
         } else {
-            errorLabel.setText("Phản hồi tạo phiên đấu giá không hợp lệ!");
+            errorLabel.setText("Invalid create-auction response!");
         }
     }
 

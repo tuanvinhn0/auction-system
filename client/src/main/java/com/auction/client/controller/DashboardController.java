@@ -116,10 +116,10 @@ public class DashboardController {
 
     private String formatRoleHeader(String role) {
         return switch (role == null ? "" : role.toUpperCase()) {
-            case "SELLER" -> "BÁN HÀNG: seller";
-            case "ADMIN" -> "QUẢN TRỊ: admin";
-            case "BIDDER" -> "ĐẤU GIÁ: bidder";
-            default -> "VAI TRÒ: " + role;
+            case "SELLER" -> "SELLER";
+            case "ADMIN" -> "ADMIN";
+            case "BIDDER" -> "BIDDER";
+            default -> "ROLE: " + role;
         };
     }
 
@@ -195,7 +195,7 @@ public class DashboardController {
             controller.onEnter(userContext, roleCapabilities, buildAuctionListViewModel());
             controller.bindCallbacks(dashboardCallbacks());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình danh sách phiên đấu giá!");
+            showError("Failed to load the auction list view!");
             e.printStackTrace();
         }
     }
@@ -210,7 +210,7 @@ public class DashboardController {
             contentHost.getChildren().setAll(root);
             controller.onEnter(dashboardCallbacks(), buildSellerItemsViewModel());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình quản lý sản phẩm!");
+            showError("Failed to load the item management view!");
             e.printStackTrace();
         }
     }
@@ -225,7 +225,7 @@ public class DashboardController {
             contentHost.getChildren().setAll(root);
             controller.onEnter(dashboardCallbacks(), buildSellerAuctionsViewModel());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình quản lý Auction!");
+            showError("Failed to load the auction management view!");
             e.printStackTrace();
         }
     }
@@ -240,7 +240,7 @@ public class DashboardController {
             contentHost.getChildren().setAll(root);
             controller.onEnter(dashboardCallbacks());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình quản lý người dùng!");
+            showError("Failed to load the user management view!");
             e.printStackTrace();
         }
     }
@@ -255,7 +255,7 @@ public class DashboardController {
             contentHost.getChildren().setAll(root);
             controller.onEnter(buildBidderHistoryViewModel());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình lịch sử đấu giá!");
+            showError("Failed to load the bid history view!");
             e.printStackTrace();
         }
     }
@@ -382,26 +382,26 @@ public class DashboardController {
             contentHost.getChildren().setAll(root);
             controller.onEnter(dashboardCallbacks(), viewModel, roleCapabilities.canPlaceBid());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình chi tiết phòng đấu giá!");
+            showError("Failed to load the auction detail view!");
             e.printStackTrace();
         }
     }
 
     private void handleDeleteAuctionRequest(Long auctionId) {
         if (auctionId == null) {
-            showError("Vui lòng chọn phiên đấu giá cần hủy!");
+            showError("Please select an auction to cancel!");
             return;
         }
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
 
         Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
         DialogStyleUtil.styleAlert(confirmAlert);
-        confirmAlert.setTitle("Xác nhận hủy phiên");
+        confirmAlert.setTitle("Confirm Auction Cancellation");
         confirmAlert.setHeaderText(null);
-        confirmAlert.setContentText("Bạn có chắc chắn muốn hủy / xóa phiên đấu giá này không?");
+        confirmAlert.setContentText("Are you sure you want to cancel/delete this auction?");
         confirmAlert.showAndWait().ifPresent(buttonType -> {
             if (buttonType != javafx.scene.control.ButtonType.OK) {
                 return;
@@ -409,12 +409,12 @@ public class DashboardController {
             client.sendRequestWithTimeout(new CancelAuctionRequest(auctionId), response -> {
                 Platform.runLater(() -> {
                     if (response instanceof com.auction.network.dto.SuccessResponse) {
-                        showInfo("Thành công", "Đã hủy phiên đấu giá thành công!");
+                        showInfo("Success", "Auction canceled successfully!");
                         loadAuctionList();
                     } else if (response instanceof ErrorResponse error) {
-                        showError("Lỗi: " + error.message());
+                        showError("Error: " + error.message());
                     } else {
-                        showError("Phản hồi không hợp lệ!");
+                        showError("Invalid server response!");
                     }
                 });
             }, TIMEOUT_SECONDS);
@@ -423,7 +423,7 @@ public class DashboardController {
 
     private void openCreateItemDialog(Node ownerNode) {
         if (ownerNode == null || ownerNode.getScene() == null) {
-            showError("Không thể mở dialog tạo sản phẩm!");
+            showError("Unable to open the create item dialog!");
             return;
         }
         try {
@@ -433,21 +433,21 @@ public class DashboardController {
             CreateItemDialogController controller = loader.getController();
             controller.setOnSuccessCallback(this::loadItemList);
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Tạo sản phẩm mới");
+            dialogStage.setTitle("Create New Item");
             dialogStage.initOwner(ownerNode.getScene().getWindow());
             javafx.scene.Scene scene = new javafx.scene.Scene(root);
             DialogStyleUtil.configureCustomDialogStage(dialogStage, scene, root);
             dialogStage.setScene(scene);
             dialogStage.showAndWait();
         } catch (IOException e) {
-            showError("Lỗi tải dialog tạo sản phẩm!");
+            showError("Failed to load the create item dialog!");
             e.printStackTrace();
         }
     }
 
     private void openCreateAuctionDialog(Node ownerNode) {
         if (ownerNode == null || ownerNode.getScene() == null) {
-            showError("Không thể mở dialog tạo phiên đấu giá!");
+            showError("Unable to open the create auction dialog!");
             return;
         }
         try {
@@ -459,14 +459,14 @@ public class DashboardController {
             controller.setAssignedItemIds(getAssignedItemIds());
             controller.setOnSuccessCallback(this::loadAuctionList);
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Tạo phiên đấu giá");
+            dialogStage.setTitle("Create New Auction");
             dialogStage.initOwner(ownerNode.getScene().getWindow());
             javafx.scene.Scene scene = new javafx.scene.Scene(root);
             DialogStyleUtil.configureCustomDialogStage(dialogStage, scene, root);
             dialogStage.setScene(scene);
             dialogStage.showAndWait();
         } catch (IOException e) {
-            showError("Lỗi tải dialog tạo phiên đấu giá!");
+            showError("Failed to load the create auction dialog!");
             e.printStackTrace();
         }
     }
@@ -477,7 +477,7 @@ public class DashboardController {
 
     private void openSellerItemManagementDialog(Node ownerNode, Long selectedItemId) {
         if (ownerNode == null || ownerNode.getScene() == null) {
-            showError("Khong the mo dialog quan ly san pham!");
+            showError("Unable to open the item management dialog!");
             return;
         }
         try {
@@ -488,21 +488,21 @@ public class DashboardController {
             controller.setup(getOwnedCachedItems(), getAssignedItemIds(), this::loadItemList);
             controller.selectItem(selectedItemId);
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Quan ly san pham");
+            dialogStage.setTitle("Manage Items");
             dialogStage.initOwner(ownerNode.getScene().getWindow());
             javafx.scene.Scene scene = new javafx.scene.Scene(root);
             DialogStyleUtil.configureCustomDialogStage(dialogStage, scene, root);
             dialogStage.setScene(scene);
             dialogStage.showAndWait();
         } catch (IOException e) {
-            showError("Loi tai dialog quan ly san pham!");
+            showError("Failed to load the item management dialog!");
             e.printStackTrace();
         }
     }
 
     private void openSellerAuctionManagementDialog(Node ownerNode, Long selectedAuctionId) {
         if (ownerNode == null || ownerNode.getScene() == null) {
-            showError("Khong the mo dialog quan ly Auction!");
+            showError("Unable to open the auction management dialog!");
             return;
         }
         try {
@@ -518,14 +518,14 @@ public class DashboardController {
             );
             controller.selectAuction(selectedAuctionId);
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Quan ly Auction");
+            dialogStage.setTitle("Manage Auctions");
             dialogStage.initOwner(ownerNode.getScene().getWindow());
             javafx.scene.Scene scene = new javafx.scene.Scene(root);
             DialogStyleUtil.configureCustomDialogStage(dialogStage, scene, root);
             dialogStage.setScene(scene);
             dialogStage.showAndWait();
         } catch (IOException e) {
-            showError("Loi tai dialog quan ly Auction!");
+            showError("Failed to load the auction management dialog!");
             e.printStackTrace();
         }
     }
@@ -586,11 +586,11 @@ public class DashboardController {
 
     private void placeBid(Long auctionId, double amount) {
         if (auctionId == null) {
-            showError("Không tìm thấy phiên đấu giá để đặt giá!");
+            showError("Auction not found for placing a bid!");
             return;
         }
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
         client.sendRequestWithTimeout(new com.auction.network.dto.PlaceBidRequest(auctionId, amount), response -> {
@@ -601,7 +601,7 @@ public class DashboardController {
                 } else if (response instanceof ErrorResponse error) {
                     showError(error.message());
                 } else {
-                    showError("Phản hồi đặt giá không hợp lệ!");
+                    showError("Invalid bid response!");
                 }
             });
         }, TIMEOUT_SECONDS);
@@ -609,11 +609,11 @@ public class DashboardController {
 
     private void toggleAutoBid(Long auctionId, Double maxAmountOrNull) {
         if (auctionId == null) {
-            showError("Không tìm thấy phiên đấu giá để bật Auto-bid!");
+            showError("Auction not found for enabling Auto-bid!");
             return;
         }
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
         if (maxAmountOrNull == null) {
@@ -626,7 +626,7 @@ public class DashboardController {
                         } else if (response instanceof ErrorResponse error) {
                             showError(error.message());
                         } else {
-                            showError("Phản hồi Auto-bid không hợp lệ!");
+                            showError("Invalid Auto-bid response!");
                         }
                     }),
                     TIMEOUT_SECONDS
@@ -642,7 +642,7 @@ public class DashboardController {
                     } else if (response instanceof ErrorResponse error) {
                         showError(error.message());
                     } else {
-                        showError("Phản hồi Auto-bid không hợp lệ!");
+                        showError("Invalid Auto-bid response!");
                     }
                 }),
                 TIMEOUT_SECONDS
@@ -664,7 +664,7 @@ public class DashboardController {
             controller.onEnter(userContext, roleCapabilities, latestListViewModel);
             controller.bindCallbacks(dashboardCallbacks());
         } catch (IOException e) {
-            showError("Lỗi tải màn hình danh sách phiên đấu giá!");
+            showError("Failed to load the auction list view!");
             e.printStackTrace();
         }
     }
@@ -685,7 +685,7 @@ public class DashboardController {
         String itemName = item != null ? item.getName() : "Item #" + auction.getItemId();
         String category = item == null ? "N/A" : item.getItemType();
         String description = item == null || item.getDescription() == null || item.getDescription().isBlank()
-                ? "Không có mô tả"
+                ? "No description"
                 : item.getDescription();
         double currentPrice = getCurrentPrice(auction);
         double minStep = getMinStep(auction);
@@ -697,7 +697,7 @@ public class DashboardController {
                 itemName,
                 MoneyFormatter.formatCompactVnd(currentPrice),
                 MoneyFormatter.formatVnd(currentPrice),
-                "Giá hiện tại:",
+                "Current Price:",
                 minStep > 0 ? MoneyFormatter.formatCompactVnd(minStep) : "N/A",
                 minStep > 0 ? MoneyFormatter.formatVnd(minStep) : null,
                 formatStatusText(auction.getStatus() == null ? null : auction.getStatus().toString()),
@@ -718,7 +718,7 @@ public class DashboardController {
             return List.of(new BidderAuctionDetailViewModel.ChartPoint(
                     0,
                     auction.getStartingPrice(),
-                    "Lượt 0 - Giá " + MoneyFormatter.formatVnd(auction.getStartingPrice())
+                    "Bid #0 - Price " + MoneyFormatter.formatVnd(auction.getStartingPrice())
             ));
         }
         List<BidderAuctionDetailViewModel.ChartPoint> points = new ArrayList<>();
@@ -727,7 +727,7 @@ public class DashboardController {
             points.add(new BidderAuctionDetailViewModel.ChartPoint(
                     i + 1,
                     bid.getAmount(),
-                    "Lượt " + (i + 1) + " - Giá " + MoneyFormatter.formatVnd(bid.getAmount())
+                    "Bid #" + (i + 1) + " - Price " + MoneyFormatter.formatVnd(bid.getAmount())
             ));
         }
         return points;
@@ -775,7 +775,7 @@ public class DashboardController {
 
     private String formatBidderName(Long bidderId) {
         if (bidderId == null) {
-            return "Ẩn danh";
+            return "Anonymous";
         }
         for (AuctionSummary summary : allAuctionSummaries) {
             if (summary != null) {
@@ -835,7 +835,7 @@ public class DashboardController {
 
     private void loadItemList() {
         if (client == null || !client.isConnected()) {
-            showError("Client khong kha dung!");
+            showError("Client is not connected!");
             return;
         }
 
@@ -851,13 +851,13 @@ public class DashboardController {
         } else if (response instanceof ErrorResponse error) {
             showError(error.message());
         } else {
-            showError("Phan hoi danh sach san pham khong hop le!");
+            showError("Invalid item list response!");
         }
     }
 
     private void loadAuctionList() {
         if (client == null || !client.isConnected()) {
-            showError("Client không khả dụng!");
+            showError("Client is not connected!");
             return;
         }
 
@@ -882,7 +882,7 @@ public class DashboardController {
         } else if (response instanceof ErrorResponse error) {
             showError(error.message());
         } else {
-            showError("Phản hồi danh sách phiên đấu giá không hợp lệ!");
+            showError("Invalid auction list response!");
         }
     }
 
@@ -1088,22 +1088,22 @@ public class DashboardController {
     private void showOutbidDialog(Long auctionId, double nextBid, String maxAmountStr) {
         javafx.scene.control.TextInputDialog dialog = new javafx.scene.control.TextInputDialog();
         DialogStyleUtil.styleDialog(dialog);
-        dialog.setTitle("Thông báo Auto-bid");
-        dialog.setHeaderText("Kết thúc Auto-bid!");
-        dialog.setContentText("Để tiếp tục Auto-bid, mức giá tối thiểu cần đặt là " + nextBid + " VND,\n"
-                + "nhưng mức này đã vượt quá giới hạn tối đa bạn cài đặt (" + maxAmountStr + " VND).\n\n"
-                + "Nếu muốn tiếp tục, vui lòng nhập giá tối đa mới:");
+        dialog.setTitle("Auto-bid Notification");
+        dialog.setHeaderText("Auto-bid Ended!");
+        dialog.setContentText("To continue Auto-bid, the minimum required bid is " + nextBid + " VND,\n"
+                + "which exceeds your configured maximum limit (" + maxAmountStr + " VND).\n\n"
+                + "If you would like to continue, please enter a new maximum amount:");
 
         dialog.showAndWait().ifPresentOrElse(newMaxStr -> {
             if (newMaxStr == null || newMaxStr.trim().isEmpty()) {
-                showError("Giá nhập vào không hợp lệ, vui lòng thử lại.");
+                showError("Invalid amount entered. Please try again.");
                 Platform.runLater(() -> showOutbidDialog(auctionId, nextBid, maxAmountStr));
                 return;
             }
             try {
                 double newMax = Double.parseDouble(newMaxStr.trim());
                 if (newMax <= 0) {
-                    showError("Giá nhập vào không hợp lệ, vui lòng thử lại.");
+                    showError("Invalid amount entered. Please try again.");
                     Platform.runLater(() -> showOutbidDialog(auctionId, nextBid, maxAmountStr));
                     return;
                 }
@@ -1114,13 +1114,13 @@ public class DashboardController {
                             localAutoBids.put(auctionId, newMax);
                             renderActiveView();
                         } else if (res instanceof ErrorResponse error) {
-                            showError("Bật Auto-bid thất bại: " + error.message());
+                            showError("Failed to enable Auto-bid: " + error.message());
                             Platform.runLater(() -> showOutbidDialog(auctionId, nextBid, maxAmountStr));
                         }
                     });
                 }, TIMEOUT_SECONDS);
             } catch (NumberFormatException e) {
-                showError("Giá nhập vào không hợp lệ, vui lòng thử lại.");
+                showError("Invalid amount entered. Please try again.");
                 Platform.runLater(() -> showOutbidDialog(auctionId, nextBid, maxAmountStr));
             }
         }, () -> {
@@ -1203,7 +1203,7 @@ public class DashboardController {
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         DialogStyleUtil.styleAlert(alert);
-        alert.setTitle("Lỗi");
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
