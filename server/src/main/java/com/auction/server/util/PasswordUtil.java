@@ -8,16 +8,16 @@ import java.util.Objects;
 public final class PasswordUtil {
     private PasswordUtil() {}
 
-    // SHA-256 tạo hash 256-bit ổn định và khó đảo ngược hơn
-// String.hashCode().
-//
-// Không dùng hashCode() cho password vì:
-// - collision dễ xảy ra
-// - output nhỏ (32-bit)
-// - không thiết kế cho cryptography
-//
-// Production nên dùng thuật toán password hashing chuyên dụng
-// như bcrypt, scrypt hoặc Argon2.
+    // SHA-256 produces a stable 256-bit digest and is far harder to reverse than
+    // String.hashCode().
+    //
+    // Do not use hashCode() for passwords because:
+    // - collisions are easy to produce
+    // - the output is only 32-bit
+    // - it is not designed for cryptography
+    //
+    // In production, use a dedicated password-hashing algorithm
+    // such as bcrypt, scrypt, or Argon2.
     public static String hashPassword(String password) {
         Objects.requireNonNull(password, "password");
 

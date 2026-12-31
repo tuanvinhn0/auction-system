@@ -6,13 +6,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ItemService {
-  // Gọi hàm này để đẻ ra 1 món hàng mới
+  // Creates and persists a new item
   Item addItem(String type, String name, String description, double startingPrice, Long ownerId);
 
-  // Lấy thông tin 1 món hàng theo ID (trả về Optional để chống Null)
+  // Retrieves an item by ID (wrapped in Optional to avoid nulls)
   Optional<Item> getItemById(Long id);
 
-  // Lấy danh sách toàn bộ hàng hóa đang có
+  // Returns all available items
   List<Item> getAllItems();
 
   List<Item> getItemsByOwnerId(Long ownerId);

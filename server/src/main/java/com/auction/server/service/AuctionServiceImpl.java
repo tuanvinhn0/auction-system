@@ -27,7 +27,7 @@ public class AuctionServiceImpl implements AuctionService {
   private final AuctionRepository auctionRepository;
   private final ItemService itemService;
 
-  // DANH SÁCH OBSERVER (Dùng CopyOnWriteArraySet để an toàn trong Đa luồng)
+  // Thread-safe observer registry using CopyOnWriteArraySet
   private final Set<AuctionObserver> observers = new CopyOnWriteArraySet<>();
 
   public AuctionServiceImpl(AuctionRepository auctionRepository) {
@@ -49,7 +49,7 @@ public class AuctionServiceImpl implements AuctionService {
     }
   }
 
-  // --- CÁC HÀM QUẢN LÝ OBSERVER ---
+  // --- OBSERVER MANAGEMENT ---
   @Override
   public void addObserver(AuctionObserver observer) {
     if (observer != null) {
@@ -67,7 +67,7 @@ public class AuctionServiceImpl implements AuctionService {
       try {
         observer.onBidPlaced(auctionId, bidderId, newPrice);
       } catch (Exception e) {
-        System.out.println("[Cảnh báo] Lỗi khi gửi thông báo cho Observer: " + e.getMessage());
+        System.out.println("[Warning] Failed to notify observer: " + e.getMessage());
       }
     }
   }
@@ -78,7 +78,7 @@ public class AuctionServiceImpl implements AuctionService {
       try {
         observer.onAutoBidOutbid(auctionId, userId, currentPrice, nextBidAmount, maxAmount, isLeader);
       } catch (Exception e) {
-        System.out.println("[Cảnh báo] Lỗi khi gửi thông báo outbid: " + e.getMessage());
+        System.out.println("[Warning] Failed to send outbid notification: " + e.getMessage());
       }
     }
   }
@@ -89,7 +89,7 @@ public class AuctionServiceImpl implements AuctionService {
       try {
         observer.onAuctionUpdated(auctionId, eventType);
       } catch (Exception e) {
-        System.out.println("[Cảnh báo] Lỗi khi gửi thông báo cập nhật auction: " + e.getMessage());
+        System.out.println("[Warning] Failed to send auction update notification: " + e.getMessage());
       }
     }
   }
@@ -250,10 +250,10 @@ public class AuctionServiceImpl implements AuctionService {
       extended = antiSniping(auction, now);
     }
 
-    // Nếu lệnh trên chạy thành công không văng Exception
-    System.out.println("[Thành công] User " + userId + " đặt giá " + bidPrice + " cho Auction " + auctionId);
+    // If no exception was thrown, log the successful bid
+    System.out.println("[Success] User " + userId + " placed bid " + bidPrice + " on Auction " + auctionId);
 
-    // BUG FIX: Phải save lại xuống cơ sở dữ liệu sau khi quản lý in-memory đã thêm xong
+    // Persist updated state after adding the bid in memory
     auctionRepository.save(manager.getAllAuctions());
 
     if (extended) {
@@ -584,7 +584,7 @@ public class AuctionServiceImpl implements AuctionService {
       }
 
       notifyObservers(auction.getId(), autoBid.getUserId(), amount);
-      System.out.println("[Auto-bid War] Hệ thống đặt giá " + amount + " cho User " + autoBid.getUserId());
+      System.out.println("[Auto-bid War] System placed bid " + amount + " for User " + autoBid.getUserId());
     } catch (Exception e) {
       System.err.println("[Auto-bid Error] " + e.getMessage());
     }

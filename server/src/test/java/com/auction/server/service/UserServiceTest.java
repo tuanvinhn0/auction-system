@@ -32,7 +32,7 @@ public class UserServiceTest {
 
     @Override
     public void save(Collection<User> users) {
-      // Giả lập save: lưu vào in-memory store, không ghi file
+      // Simulated save: store in memory without writing to disk
       store.clear();
       if (users != null) {
         for (User user : users) {
@@ -59,8 +59,8 @@ public class UserServiceTest {
 
     User loggedInUser = userService.login(username.toUpperCase(), PASSWORD);
 
-    assertEquals(username, loggedInUser.getUsername(), "Login phải trả về đúng user đã đăng ký");
-    assertEquals("BIDDER", loggedInUser.getRole(), "Login phải giữ đúng role của user");
+    assertEquals(username, loggedInUser.getUsername(), "Login must return the registered user");
+    assertEquals("BIDDER", loggedInUser.getRole(), "Login must preserve the user's role");
   }
 
   @Test
@@ -71,7 +71,7 @@ public class UserServiceTest {
 
     assertThrows(AuthenticationException.class,
         () -> userService.login(username, WRONG_PASSWORD),
-        "Login với sai password phải ném AuthenticationException");
+        "Login with an incorrect password must throw AuthenticationException");
   }
 
   private String uniqueUsername() {
@@ -91,7 +91,7 @@ public class UserServiceTest {
 
     assertThrows(ValidationException.class,
         () -> userService.register(new Bidder(username, "newpass", "new@example.com", "Hanoi")),
-        "Đăng ký trùng username phải ném ValidationException");
+        "Registering a duplicate username must throw ValidationException");
   }
   @Test
   void testRegisterNullUserThrowsException() {
@@ -174,7 +174,7 @@ public class UserServiceTest {
 
     assertThrows(ValidationException.class,
         () -> userService.updateUser(firstUser.getId(), secondUsername, "newpass1", "new@example.com", "Da Nang"),
-        "Update username trùng với user khác phải bị từ chối");
+        "Updating to an existing username must be rejected");
   }
 
   @Test
@@ -186,7 +186,7 @@ public class UserServiceTest {
 
     assertThrows(AuthenticationException.class,
         () -> userService.login(username, PASSWORD),
-        "Cùng một tài khoản không được đăng nhập đồng thời ở hai phiên");
+        "The same account cannot be logged in concurrently on two sessions");
 
     userService.releaseSession(firstSessionUser.getId());
 
@@ -205,7 +205,7 @@ public class UserServiceTest {
 
     assertThrows(AuthenticationException.class,
         () -> userService.login(username, PASSWORD),
-        "User bị ban không được đăng nhập");
+        "A banned user must not be able to log in");
 
     userService.setBanned(createdUser.getId(), false);
 

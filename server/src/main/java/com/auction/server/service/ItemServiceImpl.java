@@ -18,16 +18,16 @@ import com.auction.server.validator.ItemValidator;
 
 public class ItemServiceImpl implements ItemService {
 
-  // 1. Gọi Thủ kho ra làm việc
+  // 1. Repository for persistence
   private final ItemRepository repo;
 
-  // 2. Lưu trữ trên RAM (Dùng cấu trúc an toàn đa luồng)
+  // 2. Thread-safe in-memory storage
   private final Map<Long, Item> items;
 
   public ItemServiceImpl(ItemRepository repo) {
     this.repo = repo;
 
-    // Load dữ liệu từ file .dat lên RAM ngay khi khởi động
+    // Load items from the .dat file into memory on startup
     Map<Long, Item> loadedItems = new ConcurrentHashMap<>(repo.load());
 
     int removedCount = (int) loadedItems.values().stream()
@@ -47,18 +47,18 @@ public class ItemServiceImpl implements ItemService {
   @Override
   public synchronized Item addItem(String type, String name, String description,
                                    double startingPrice, Long ownerId) {
-    // --- BƯỚC 1: KIỂM TRA ĐẦU VÀO (VALIDATION) ---
+    // --- STEP 1: INPUT VALIDATION ---
     ItemValidator.validateAddItem(type, name, description, startingPrice);
     if (ownerId == null) {
       throw new ValidationException("Owner id cannot be null");
     }
 
-    // --- BƯỚC 2: XIN ID MỚI TỪ THỦ KHO ---
-    // Tự sinh ID dựa trên số ID tĩnh đang có trên RAM
+    // --- STEP 2: GENERATE NEW ID ---
+    // Generate the next sequential ID from in-memory keys
     long newId = items.isEmpty() ? 1L : Collections.max(items.keySet()) + 1L;
 
-    // --- BƯỚC 3: DÙNG FACTORY METHOD PATTERN ĐỂ TẠO OBJECT ---
-    // Khởi tạo Concrete Creator tương ứng rồi mới gọi createItem()
+    // --- STEP 3: CREATE ITEM VIA FACTORY METHOD PATTERN ---
+    // Instantiate the matching Concrete Creator, then invoke createItem()
     ItemCreator creator;
     switch (type.toUpperCase()) {
       case "ART":
@@ -71,11 +71,11 @@ public class ItemServiceImpl implements ItemService {
         creator = new VehicleCreator(newId, name, description, startingPrice, 0, "", ownerId);
         break;
       default:
-        throw new ValidationException("Loại sản phẩm không hợp lệ: " + type);
+        throw new ValidationException("Invalid item type: " + type);
     }
     Item newItem = creator.createItem();
 
-    // --- BƯỚC 4: LƯU VÀO RAM VÀ GHI XUỐNG FILE .dat ---
+    // --- STEP 4: STORE IN MEMORY AND PERSIST TO .dat FILE ---
     items.put(newId, newItem);
     repo.save(items.values());
 
@@ -92,7 +92,7 @@ public class ItemServiceImpl implements ItemService {
 
   @Override
   public synchronized List<Item> getAllItems() {
-    // Trả về một bản copy để bảo vệ dữ liệu gốc trên RAM
+    // Return a defensive copy to protect internal state
     return new ArrayList<>(items.values());
   }
 

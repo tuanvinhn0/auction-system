@@ -68,7 +68,7 @@ public class AuctionManager {
 
   public void placeBid(Long auctionId, Bid bid) {
     if (auctionId == null || bid == null || bid.getAuctionId() == null || !auctionId.equals(bid.getAuctionId())) {
-      throw new ValidationException("Dữ liệu Bid không hợp lệ");
+      throw new ValidationException("Invalid bid data");
     }
 
     Auction auction = activeAuctions.get(auctionId);

@@ -151,7 +151,7 @@ public final class AuctionValidator {
         validateAuctionExists(auction, (auction != null) ? auction.getId() : null);
 
         if (auction.getStatus() != AuctionStatus.RUNNING && auction.getStatus() != AuctionStatus.OPEN) {
-            throw new ValidationException("Chỉ có thể đặt Auto-bid cho cuộc đấu giá đang mở hoặc đang chạy.");
+            throw new ValidationException("Auto-bid can only be set for an open or running auction.");
         }
 
         double currentPrice = (auction.getHighestBid() != null)
@@ -159,7 +159,8 @@ public final class AuctionValidator {
                 : auction.getStartingPrice();
 
         if (maxAmount <= currentPrice) {
-            throw new ValidationException(("Giá tối đa phải lớn hơn giá hiện tại (" + currentPrice + ")"));
+            throw new ValidationException("Maximum amount must be greater than the current price ("
+                + currentPrice + ")");
         }
     }
 }

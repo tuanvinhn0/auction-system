@@ -2,24 +2,24 @@ package com.auction.server.service;
 
 public interface AuctionObserver {
   /**
-   * Hàm này sẽ được gọi (hét lên) mỗi khi có người đặt giá thành công.
-   * Các class UI (Giao diện) sẽ implement interface này để tự động cập nhật màn hình.
+   * Invoked whenever a bid is placed successfully.
+   * Observers (e.g., client handlers) implement this to push real-time updates.
    */
   void onBidPlaced(Long auctionId, Long bidderId, double newPrice);
 
   void onAutoBidOutbid(Long auctionId, Long userId, double currentPrice, boolean isLeader);
 
   /**
-   * Phiên bản mở rộng của onAutoBidOutbid có kèm theo giá tiếp theo và giá tối đa cũ.
+   * Extended overload of {@code onAutoBidOutbid} including the next required bid amount and previous max amount.
    */
   default void onAutoBidOutbid(Long auctionId, Long userId, double currentPrice,
                                double nextBidAmount, double maxAmount, boolean isLeader) {
-    // Mặc định gọi hàm cũ có 4 tham số để duy trì tương thích
+    // Delegate to the 5-parameter overload for backward compatibility
     onAutoBidOutbid(auctionId, userId, currentPrice, nextBidAmount, isLeader);
   }
 
   /**
-   * Phiên bản mở rộng có kèm theo giá tiếp theo (giữ lại để tương thích với code đang có).
+   * Extended overload including the next required bid amount (kept for backward compatibility).
    */
   default void onAutoBidOutbid(Long auctionId, Long userId, double currentPrice,
                                double nextBidAmount, boolean isLeader) {
@@ -27,23 +27,23 @@ public interface AuctionObserver {
   }
 
   /**
-   * Hàm này sẽ được gọi khi có thay đổi tổng quát trên phiên đấu giá
-   * như tạo mới hoặc đổi trạng thái.
+   * Invoked when an auction undergoes a general lifecycle change
+   * such as creation, update, deletion, or status transition.
    */
   void onAuctionUpdated(Long auctionId, String eventType);
 
   /**
-   * Kiểm tra xem Observer này có đang theo dõi phiên đấu giá này không.
+   * Checks whether this observer is currently watching the given auction.
    */
   boolean isWatching(Long auctionId);
 
   /**
-   * Lấy ID của người dùng đang kết nối (để gửi thông báo đích danh).
+   * Returns the ID of the connected user (for targeted notifications).
    */
   Long getUserId();
 
   /**
-   * Gửi thông báo trực tiếp tới client này (kèm cờ ép đăng xuất nếu cần).
+   * Sends a direct notification to this client (with an optional force-logout flag).
    */
   void onNotification(String title, String message, boolean forceLogout);
 }

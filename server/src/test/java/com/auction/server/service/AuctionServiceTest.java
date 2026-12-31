@@ -172,13 +172,13 @@ public class AuctionServiceTest {
   void testPlaceBidThrowsAuctionClosedException() {
     Exception ex = assertThrows(AuctionClosedException.class, () ->
             auctionService.placeBid(ID, 99L, 500.0),
-        "Phải báo lỗi khi phiên đấu giá không ở trạng thái RUNNING"
+        "Must throw an error when the auction is not in RUNNING status"
     );
 
     boolean isExpectedType = (ex instanceof AuctionClosedException)
         || (ex instanceof IllegalStateException);
     assertTrue(isExpectedType,
-        "Lỗi phải là AuctionClosedException hoặc IllegalStateException, nhưng nhận được: "
+        "Exception must be AuctionClosedException or IllegalStateException, but got: "
             + ex.getClass().getSimpleName());
   }
 
@@ -186,7 +186,7 @@ public class AuctionServiceTest {
   void testPlaceBidThrowsInvalidBidExceptionWhenPriceTooLow() {
     assertThrows(InvalidBidException.class, () ->
             auctionService.placeBid(ID1, 99L, 500.0),
-        "Phải ném InvalidBidException khi giá đặt thấp hơn giá cao nhất hiện tại"
+        "Must throw InvalidBidException when bid is lower than the current highest bid"
     );
   }
 
@@ -202,7 +202,7 @@ public class AuctionServiceTest {
 
     assertThrows(InvalidBidException.class, () ->
             auctionService.placeBid(3L, 99L, 1100.0),
-        "Phải ném InvalidBidException khi bid không đạt current + minStep"
+        "Must throw InvalidBidException when bid is below current price + minStep"
     );
   }
 
@@ -210,24 +210,24 @@ public class AuctionServiceTest {
   void testPlaceBidSuccess() {
     assertDoesNotThrow(() ->
             auctionService.placeBid(ID1, 99L, 1500.0),
-        "Không được ném exception khi đặt giá hợp lệ"
+        "Must not throw an exception for a valid bid"
     );
 
     Auction auction = auctionService.getAuctionById(ID1);
 
     assertEquals(2, auction.getBids().size(),
-        "Sau placeBid thành công, số bid phải tăng thêm 1");
+        "Bid count must increase by 1 after a successful placeBid");
 
     Bid latestBid = auction.getBids().get(auction.getBids().size() - 1);
     assertEquals(1500.0, latestBid.getAmount(), 0.001,
-        "Amount của bid mới phải là 1500.0");
+        "New bid amount must be 1500.0");
 
     double highestBidAmount = auction.getBids().stream()
         .mapToDouble(Bid::getAmount)
         .max()
         .orElse(0.0);
     assertEquals(1500.0, highestBidAmount, 0.001,
-        "Highest bid/current price phải cập nhật về 1500.0 sau bid thành công");
+        "Highest bid/current price must update to 1500.0 after a successful bid");
   }
 
   @Test
@@ -237,30 +237,30 @@ public class AuctionServiceTest {
 
     Auction createdAuction = assertDoesNotThrow(() ->
             auctionService.createAuction(NEW_ITEM_ID, startTime, endTime, 50.0, 10L, "SELLER"),
-        "Không được ném exception khi tạo auction hợp lệ"
+        "Must not throw an exception when creating a valid auction"
     );
 
     Auction fetchedAuction = auctionService.getAuctionById(createdAuction.getId());
 
     assertEquals(createdAuction.getId(), fetchedAuction.getId(),
-        "Auction mới phải có id đúng");
+        "New auction must have the expected id");
     assertEquals(NEW_ITEM_ID, fetchedAuction.getItemId(),
-        "Auction mới phải có itemId đúng");
+        "New auction must have the expected itemId");
     assertEquals(50.0, fetchedAuction.getMinStep(), 0.001,
-        "Auction mới phải lưu minStep đúng");
+        "New auction must store the expected minStep");
     assertEquals(AuctionStatus.OPEN, fetchedAuction.getStatus(),
-        "Auction mới tạo với startTime tương lai phải ở trạng thái OPEN");
+        "New auction with a future startTime must be in OPEN status");
   }
 
   @Test
   void testCloseAuctionSuccess() {
     assertDoesNotThrow(() -> auctionService.closeAuction(ID1),
-        "Không được ném exception khi đóng auction đang RUNNING có bid");
+        "Must not throw an exception when closing a RUNNING auction with bids");
 
     Auction closedAuction = auctionService.getAuctionById(ID1);
 
     assertEquals(AuctionStatus.FINISHED, closedAuction.getStatus(),
-        "Auction RUNNING có bid phải chuyển sang FINISHED khi closeAuction");
+        "A RUNNING auction with bids must transition to FINISHED on closeAuction");
   }
 
   @Test
@@ -272,15 +272,15 @@ public class AuctionServiceTest {
 
     Auction first = assertDoesNotThrow(() ->
             auctionService.createAuction(NEW_ITEM_ID, firstStartTime, firstEndTime, 50.0, 10L, "SELLER"),
-        "Tạo auction đầu tiên hợp lệ không được ném exception"
+        "Creating the first valid auction must not throw an exception"
     );
     Auction second = assertDoesNotThrow(() ->
             auctionService.createAuction(SECOND_NEW_ITEM_ID, secondStartTime, secondEndTime, 50.0, 10L, "SELLER"),
-        "Tạo auction thứ hai hợp lệ không được ném exception"
+        "Creating the second valid auction must not throw an exception"
     );
 
     assertTrue(!first.getId().equals(second.getId()),
-        "Server phải sinh ID khác nhau cho mỗi auction mới");
+        "Server must generate a unique ID for each new auction");
   }
 
   @Test
@@ -314,14 +314,14 @@ public class AuctionServiceTest {
     boolean finished = doneLatch.await(5, TimeUnit.SECONDS);
     executor.shutdown();
 
-    assertTrue(finished, "Các thread test phải hoàn thành trong 5 giây");
+    assertTrue(finished, "Test threads must complete within 5 seconds");
 
     Auction auction = auctionService.getAuctionById(ID1);
-    assertTrue(auction.getBids().size() >= 2, "Số lượng bid không được bé hơn 2");
-    assertTrue(auction.getBids().size() <= 3, "Số lượng bid không được lớn hơn 3");
+    assertTrue(auction.getBids().size() >= 2, "Bid count must be at least 2");
+    assertTrue(auction.getBids().size() <= 3, "Bid count must be at most 3");
 
     double maxPrice = auction.getBids().stream().mapToDouble(Bid::getAmount).max().orElse(0.0);
-    assertEquals(2000.0, maxPrice, 0.001, "Giá cao nhất phải là 2000.0");
+    assertEquals(2000.0, maxPrice, 0.001, "Highest bid must be 2000.0");
   }
 
   @Test
@@ -636,30 +636,30 @@ public class AuctionServiceTest {
       }
     });
 
-    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Hai thread phải sẵn sàng trong 5 giây");
+    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Both threads must be ready within 5 seconds");
     startLatch.countDown();
-    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Hai thread phải hoàn thành trong 5 giây");
+    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Both threads must finish within 5 seconds");
     executor.shutdown();
 
-    assertEquals(null, failures[0], "Thread tạo auction item đầu tiên không được fail");
-    assertEquals(null, failures[1], "Thread tạo auction item thứ hai không được fail");
-    assertNotNull(createdAuctions[0], "Auction thứ nhất phải được tạo thành công");
-    assertNotNull(createdAuctions[1], "Auction thứ hai phải được tạo thành công");
+    assertEquals(null, failures[0], "First item auction creation thread must not fail");
+    assertEquals(null, failures[1], "Second item auction creation thread must not fail");
+    assertNotNull(createdAuctions[0], "First auction must be created successfully");
+    assertNotNull(createdAuctions[1], "Second auction must be created successfully");
     assertTrue(!createdAuctions[0].getId().equals(createdAuctions[1].getId()),
-        "Hai auction tạo đồng thời cho item khác nhau phải có ID khác nhau");
+        "Concurrent auctions for different items must receive distinct IDs");
 
     Collection<Auction> allAuctions = AuctionManager.getInstance().getAllAuctions();
     long newAuctionCount = allAuctions.stream()
         .filter(auction -> NEW_ITEM_ID == auction.getItemId() || SECOND_NEW_ITEM_ID == auction.getItemId())
         .count();
     assertEquals(2L, newAuctionCount,
-        "Manager phải có đúng 2 auction mới cho hai item khác nhau");
+        "Manager must contain exactly 2 new auctions for the two different items");
 
     long persistedNewAuctionCount = fakeRepo.load().values().stream()
         .filter(auction -> NEW_ITEM_ID == auction.getItemId() || SECOND_NEW_ITEM_ID == auction.getItemId())
         .count();
     assertEquals(2L, persistedNewAuctionCount,
-        "Repository phải persist đúng 2 auction mới cho hai item khác nhau");
+        "Repository must persist exactly 2 new auctions for the two different items");
   }
 
   @Test
@@ -699,9 +699,9 @@ public class AuctionServiceTest {
       }
     });
 
-    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Hai thread phải sẵn sàng trong 5 giây");
+    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Both threads must be ready within 5 seconds");
     startLatch.countDown();
-    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Hai thread phải hoàn thành trong 5 giây");
+    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Both threads must finish within 5 seconds");
     executor.shutdown();
 
     int successCount = 0;
@@ -716,22 +716,22 @@ public class AuctionServiceTest {
     }
 
     assertEquals(1, successCount,
-        "Hai create cùng item phải chỉ có đúng một thread thành công");
+        "Exactly one thread must succeed when creating auctions for the same item");
     assertEquals(1, failureCount,
-        "Hai create cùng item phải chỉ có đúng một thread thất bại");
+        "Exactly one thread must fail when creating auctions for the same item");
 
     Collection<Auction> allAuctions = AuctionManager.getInstance().getAllAuctions();
     long createdForSameItem = allAuctions.stream()
         .filter(auction -> NEW_ITEM_ID == auction.getItemId())
         .count();
     assertEquals(1L, createdForSameItem,
-        "Manager chỉ được giữ đúng 1 auction cho item tạo đồng thời");
+        "Manager must retain exactly 1 auction for the contested item");
 
     long persistedForSameItem = fakeRepo.load().values().stream()
         .filter(auction -> NEW_ITEM_ID == auction.getItemId())
         .count();
     assertEquals(1L, persistedForSameItem,
-        "Repository chỉ được persist đúng 1 auction cho item tạo đồng thời");
+        "Repository must persist exactly 1 auction for the contested item");
   }
 
   @Test
@@ -766,22 +766,22 @@ public class AuctionServiceTest {
       }
     });
 
-    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Hai thread phải sẵn sàng trong 5 giây");
+    assertTrue(readyLatch.await(5, TimeUnit.SECONDS), "Both threads must be ready within 5 seconds");
     startLatch.countDown();
-    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Hai thread phải hoàn thành trong 5 giây");
+    assertTrue(doneLatch.await(5, TimeUnit.SECONDS), "Both threads must finish within 5 seconds");
     executor.shutdown();
 
     Map<Long, Auction> persisted = fakeRepo.load();
     Collection<Auction> inMemory = AuctionManager.getInstance().getAllAuctions();
 
     assertEquals(inMemory.size(), persisted.size(),
-        "Số lượng auction persisted phải bằng số lượng auction trong manager sau concurrent create");
+        "Persisted auction count must match in-memory manager count after concurrent create");
 
     for (Auction auction : inMemory) {
       assertTrue(persisted.containsKey(auction.getId()),
-          "Mỗi auction trong manager phải tồn tại trong persisted store");
+          "Each auction in manager must exist in the persisted store");
       assertEquals(auction.getItemId(), persisted.get(auction.getId()).getItemId(),
-          "ItemId persisted phải đồng bộ với manager cho từng auction");
+          "Persisted itemId must match the manager for each auction");
     }
   }
 

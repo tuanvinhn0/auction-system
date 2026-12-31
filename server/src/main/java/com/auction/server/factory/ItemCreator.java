@@ -3,13 +3,13 @@ package com.auction.server.factory;
 import com.auction.model.Item;
 
 /**
- * Abstract Creator trong Factory Method Pattern.
- * Mỗi subclass sẽ override createItem() để khởi tạo loại Item cụ thể.
+ * Abstract Creator in the Factory Method pattern.
+ * Each subclass overrides {@link #createItem()} to instantiate a specific Item type.
  */
 public abstract class ItemCreator {
 
   /**
-   * Factory Method – subclass bắt buộc phải implement.
+   * Factory Method to be implemented by subclasses.
    */
   public abstract Item createItem();
 }
