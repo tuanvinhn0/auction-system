@@ -34,22 +34,38 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class DashboardControllerTest {
+
+    @BeforeAll
+    static void startJavaFx() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
+            Platform.startup(latch::countDown);
+        } catch (IllegalStateException ignored) {
+            latch.countDown();
+        }
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+    }
 
     @AfterEach
     void tearDown() throws Exception {
         MainApp.replaceCachedItems(List.of());
         setCurrentUser(null);
+        setStaticField(MainApp.class, "globalClient", null);
     }
 
     @Test
@@ -500,6 +516,7 @@ class DashboardControllerTest {
 
     @Test
     void navigateToAdminUsersMountsAdminUserSubview() throws Exception {
+        setStaticField(MainApp.class, "globalClient", disconnectedClient());
         DashboardController controller = new DashboardController();
         StackPane contentHost = new StackPane();
         setField(controller, "contentHost", contentHost);
@@ -694,6 +711,12 @@ class DashboardControllerTest {
         MainApp.setCurrentUser(user);
     }
 
+    private static void setStaticField(Class<?> targetClass, String fieldName, Object value) throws Exception {
+        Field field = targetClass.getDeclaredField(fieldName);
+        field.setAccessible(true);
+        field.set(null, value);
+    }
+
     private static com.auction.client.Client disconnectedClient() {
         return new com.auction.client.Client() {
             @Override
@@ -713,6 +736,10 @@ class DashboardControllerTest {
                 }
                 if (request instanceof com.auction.network.dto.GetAuctionsRequest) {
                     callback.accept(new com.auction.network.dto.GetAuctionsResponse(List.of()));
+                    return;
+                }
+                if (request instanceof com.auction.network.dto.GetUsersRequest) {
+                    callback.accept(new com.auction.network.dto.GetUsersResponse(List.of()));
                     return;
                 }
                 callback.accept(new com.auction.network.dto.SuccessResponse("ok"));
