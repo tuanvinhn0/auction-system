@@ -69,7 +69,7 @@ public class CreateAuctionDialogController {
 
         itemComboBox.setEditable(false);
         itemComboBox.setPromptText("Select an unassigned item");
-        minStepField.setPromptText("Enter minimum bid step");
+        minStepField.setPromptText("Minimum bid step (USD)");
         MoneyInputFormatter.install(minStepField);
         enableSpinnerEditing(durationSpinner);
         enableSpinnerEditing(startHourSpinner);
@@ -189,10 +189,19 @@ public class CreateAuctionDialogController {
             }
             closeDialog();
         } else if (response instanceof ErrorResponse error) {
-            errorLabel.setText("Error: " + error.message());
+            errorLabel.setText(formatServerError(error.message()));
         } else {
             errorLabel.setText("Invalid create-auction response!");
         }
+    }
+
+    private static String formatServerError(String message) {
+        if (message == null || message.isBlank()) {
+            return "Error: Unknown error";
+        }
+        String cleaned = message.trim()
+                .replaceFirst("(?i)^(validation\\s+error|error)\\s*:\\s*", "");
+        return "Error: " + cleaned;
     }
 
     private Double parseMinStep() {

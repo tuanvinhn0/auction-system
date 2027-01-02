@@ -105,10 +105,19 @@ public class CreateItemDialogController {
             }
             closeDialog();
         } else if (response instanceof ErrorResponse error) {
-            errorLabel.setText("Error: " + error.message());
+            errorLabel.setText(formatServerError(error.message()));
         } else {
             errorLabel.setText("Invalid create-item response!");
         }
+    }
+
+    private static String formatServerError(String message) {
+        if (message == null || message.isBlank()) {
+            return "Error: Unknown error";
+        }
+        String cleaned = message.trim()
+                .replaceFirst("(?i)^(validation\\s+error|error)\\s*:\\s*", "");
+        return "Error: " + cleaned;
     }
 
     @FXML

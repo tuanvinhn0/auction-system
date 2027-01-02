@@ -112,6 +112,10 @@ class CreateItemDialogControllerTest {
             invoke(controller, "handleCreateItemResponse", new ErrorResponse("bad"));
             assertEquals("Error: bad", error(controller).getText());
 
+            invoke(controller, "handleCreateItemResponse",
+                    new ErrorResponse("Validation Error: Description must not be blank"));
+            assertEquals("Error: Description must not be blank", error(controller).getText());
+
             invoke(controller, "handleCreateItemResponse", new Object());
             assertEquals("Invalid create-item response!", error(controller).getText());
         });
