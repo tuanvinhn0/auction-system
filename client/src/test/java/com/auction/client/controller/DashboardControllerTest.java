@@ -133,7 +133,7 @@ class DashboardControllerTest {
     void formatMinStepReturnsFormattedMoneyOrNa() throws Exception {
         DashboardController controller = new DashboardController();
 
-        assertEquals("2.500 VND", invoke(controller, "formatMinStep",
+        assertEquals("2,500 USD", invoke(controller, "formatMinStep",
                 auction(1L, 1L, AuctionStatus.OPEN, 1000, 2500)));
         assertEquals("N/A", invoke(controller, "formatMinStep",
                 auction(1L, 1L, AuctionStatus.OPEN, 1000, 0)));
@@ -549,7 +549,7 @@ class DashboardControllerTest {
         assertEquals(1L, vm.auctionId());
         assertEquals("Painting A", vm.productName());
         assertTrue(vm.autoBidEnabled());
-        assertEquals("2000.0", vm.autoBidMaxAmount());
+        assertEquals("2,000", vm.autoBidMaxAmount());
         assertEquals(2, vm.chartPoints().size());
         assertEquals(2, vm.bidHistoryRows().size());
         assertTrue(vm.bidHistoryRows().get(0).topBid());

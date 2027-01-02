@@ -162,7 +162,7 @@ class SellerAuctionManagementControllerTest {
             SellerAuctionManagementController controller = newController();
             TextField minStepField = (TextField) getField(controller, "minStepField");
 
-            minStepField.setText("2.500.000");
+            minStepField.setText("2,500,000");
 
             assertEquals(2500000.0, (Double) invoke(controller, "parseMinStep"), 0.001);
         });

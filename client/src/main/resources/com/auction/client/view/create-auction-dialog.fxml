@@ -39,7 +39,7 @@
             <Label fx:id="startPriceLabel" styleClass="detail-value" prefHeight="40.0" text="Select an item to view its starting price" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
             <Label text="Min Bid Step:" styleClass="detail-label" GridPane.rowIndex="2" />
-            <TextField fx:id="minStepField" styleClass="dashboard-input" prefHeight="40.0" promptText="Minimum bid step (VND)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <TextField fx:id="minStepField" styleClass="dashboard-input" prefHeight="40.0" promptText="Minimum bid step (USD)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
             <Label text="Duration (min):" styleClass="detail-label" GridPane.rowIndex="3" />
             <Spinner fx:id="durationSpinner" prefHeight="40.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />

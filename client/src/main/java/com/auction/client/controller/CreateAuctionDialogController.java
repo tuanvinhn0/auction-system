@@ -121,7 +121,7 @@ public class CreateAuctionDialogController {
         Long itemId = parseSelectedItemId();
         Item item = MainApp.getCachedItem(itemId);
         if (item != null) {
-            startPriceLabel.setText(MoneyFormatter.formatVnd(item.getStartingPrice()));
+            startPriceLabel.setText(MoneyFormatter.formatUsd(item.getStartingPrice()));
         } else if (itemId != null) {
             startPriceLabel.setText("Item #" + itemId + " (details not cached on client)");
         } else {

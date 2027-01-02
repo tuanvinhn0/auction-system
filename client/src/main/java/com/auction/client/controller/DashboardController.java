@@ -695,20 +695,20 @@ public class DashboardController {
                 auction.getId(),
                 getAuctionDisplayId(auction),
                 itemName,
-                MoneyFormatter.formatCompactVnd(currentPrice),
-                MoneyFormatter.formatVnd(currentPrice),
+                MoneyFormatter.formatCompactUsd(currentPrice),
+                MoneyFormatter.formatUsd(currentPrice),
                 "Current Price:",
-                minStep > 0 ? MoneyFormatter.formatCompactVnd(minStep) : "N/A",
-                minStep > 0 ? MoneyFormatter.formatVnd(minStep) : null,
+                minStep > 0 ? MoneyFormatter.formatCompactUsd(minStep) : "N/A",
+                minStep > 0 ? MoneyFormatter.formatUsd(minStep) : null,
                 formatStatusText(auction.getStatus() == null ? null : auction.getStatus().toString()),
                 category,
-                MoneyFormatter.formatCompactVnd(startingPrice),
-                MoneyFormatter.formatVnd(startingPrice),
+                MoneyFormatter.formatCompactUsd(startingPrice),
+                MoneyFormatter.formatUsd(startingPrice),
                 description,
                 buildChartPoints(auction),
                 buildBidHistoryRows(auction),
                 autoBidMax != null,
-                autoBidMax == null ? "" : String.valueOf(autoBidMax)
+                autoBidMax == null ? "" : MoneyFormatter.format(autoBidMax)
         );
     }
 
@@ -718,7 +718,7 @@ public class DashboardController {
             return List.of(new BidderAuctionDetailViewModel.ChartPoint(
                     0,
                     auction.getStartingPrice(),
-                    "Bid #0 - Price " + MoneyFormatter.formatVnd(auction.getStartingPrice())
+                    "Bid #0 - Price " + MoneyFormatter.formatUsd(auction.getStartingPrice())
             ));
         }
         List<BidderAuctionDetailViewModel.ChartPoint> points = new ArrayList<>();
@@ -727,7 +727,7 @@ public class DashboardController {
             points.add(new BidderAuctionDetailViewModel.ChartPoint(
                     i + 1,
                     bid.getAmount(),
-                    "Bid #" + (i + 1) + " - Price " + MoneyFormatter.formatVnd(bid.getAmount())
+                    "Bid #" + (i + 1) + " - Price " + MoneyFormatter.formatUsd(bid.getAmount())
             ));
         }
         return points;
@@ -743,8 +743,8 @@ public class DashboardController {
             Bid bid = sortedBids.get(i);
             rows.add(new BidHistoryRowViewModel(
                     formatBidderName(bid.getBidderId()),
-                    MoneyFormatter.formatCompactVnd(bid.getAmount()),
-                    MoneyFormatter.formatVnd(bid.getAmount()),
+                    MoneyFormatter.formatCompactUsd(bid.getAmount()),
+                    MoneyFormatter.formatUsd(bid.getAmount()),
                     i == 0
             ));
         }
@@ -935,11 +935,11 @@ public class DashboardController {
                 auction.getId(),
                 getAuctionDisplayId(auction),
                 itemName,
-                MoneyFormatter.formatCompactVnd(currentPrice),
-                MoneyFormatter.formatVnd(currentPrice),
+                MoneyFormatter.formatCompactUsd(currentPrice),
+                MoneyFormatter.formatUsd(currentPrice),
                 formatLeader(summary),
                 minStep,
-                "N/A".equals(minStep) ? null : MoneyFormatter.formatVnd(auction.getMinStep()),
+                "N/A".equals(minStep) ? null : MoneyFormatter.formatUsd(auction.getMinStep()),
                 timeText,
                 formatStatusText(auction.getStatus().toString()),
                 auction
@@ -972,7 +972,7 @@ public class DashboardController {
 
     private String formatMinStep(Auction auction) {
         double minStep = auction.getMinStep();
-        return minStep > 0 ? MoneyFormatter.formatVnd(minStep) : "N/A";
+        return minStep > 0 ? MoneyFormatter.formatUsd(minStep) : "N/A";
     }
 
     private String getAuctionDisplayId(Auction auction) {
@@ -1057,7 +1057,9 @@ public class DashboardController {
     public void handleAutoBidOutbidResponse(Long outbidAuctionId, double currentPrice,
                                             double serverNextBid, double serverMaxAmount, boolean isLeader) {
         Platform.runLater(() -> {
-            String maxAmountStr = (serverMaxAmount > 0) ? String.valueOf(serverMaxAmount) : "N/A";
+            String maxAmountStr = (serverMaxAmount > 0)
+                    ? MoneyFormatter.formatUsd(serverMaxAmount)
+                    : "N/A";
             localAutoBids.remove(outbidAuctionId);
             renderActiveView();
 
@@ -1090,8 +1092,9 @@ public class DashboardController {
         DialogStyleUtil.styleDialog(dialog);
         dialog.setTitle("Auto-bid Notification");
         dialog.setHeaderText("Auto-bid Ended!");
-        dialog.setContentText("To continue Auto-bid, the minimum required bid is " + nextBid + " VND,\n"
-                + "which exceeds your configured maximum limit (" + maxAmountStr + " VND).\n\n"
+        dialog.setContentText("To continue Auto-bid, the minimum required bid is "
+                + MoneyFormatter.formatUsd(nextBid) + ",\n"
+                + "which exceeds your configured maximum limit (" + maxAmountStr + ").\n\n"
                 + "If you would like to continue, please enter a new maximum amount:");
 
         dialog.showAndWait().ifPresentOrElse(newMaxStr -> {
@@ -1101,7 +1104,7 @@ public class DashboardController {
                 return;
             }
             try {
-                double newMax = Double.parseDouble(newMaxStr.trim());
+                double newMax = MoneyFormatter.parseUsd(newMaxStr);
                 if (newMax <= 0) {
                     showError("Invalid amount entered. Please try again.");
                     Platform.runLater(() -> showOutbidDialog(auctionId, nextBid, maxAmountStr));

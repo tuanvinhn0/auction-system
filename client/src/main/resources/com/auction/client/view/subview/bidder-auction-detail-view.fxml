@@ -46,7 +46,7 @@
                                         <NumberAxis fx:id="bidCountAxis" autoRanging="true" forceZeroInRange="true" label="Bid #" />
                                     </xAxis>
                                     <yAxis>
-                                        <NumberAxis fx:id="priceAxis" autoRanging="true" forceZeroInRange="false" label="Price (VND)" />
+                                        <NumberAxis fx:id="priceAxis" autoRanging="true" forceZeroInRange="false" label="Price (USD)" />
                                     </yAxis>
                                 </LineChart>
                             </children>

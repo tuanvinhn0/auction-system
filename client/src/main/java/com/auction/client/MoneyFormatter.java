@@ -2,6 +2,7 @@ package com.auction.client;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 public final class MoneyFormatter {
     private static final double ONE_MILLION = 1_000_000d;
@@ -18,18 +19,37 @@ public final class MoneyFormatter {
         }
     }
 
-    public static String formatVnd(double amount) {
-        return format(amount) + " VND";
+    public static String formatUsd(double amount) {
+        return format(amount) + " USD";
     }
 
-    public static String formatCompactVnd(double amount) {
+    public static String formatCompactUsd(double amount) {
         if (amount >= ONE_BILLION) {
-            return formatCompact(amount / ONE_BILLION) + "B VND";
+            return formatCompact(amount / ONE_BILLION) + "B USD";
         }
         if (amount >= ONE_MILLION) {
-            return formatCompact(amount / ONE_MILLION) + "M VND";
+            return formatCompact(amount / ONE_MILLION) + "M USD";
         }
-        return formatVnd(amount);
+        return formatUsd(amount);
+    }
+
+    public static double parseUsd(String text) {
+        if (text == null) {
+            throw new NumberFormatException("Amount is null");
+        }
+        String normalized = text.trim()
+                .replaceAll("(?i)USD", "")
+                .replace("$", "")
+                .replace(",", "")
+                .trim();
+        if (normalized.isEmpty()) {
+            throw new NumberFormatException("Amount is empty");
+        }
+        double value = Double.parseDouble(normalized);
+        if (!Double.isFinite(value)) {
+            throw new NumberFormatException("Amount is not finite");
+        }
+        return value;
     }
 
     private static String formatCompact(double amount) {
@@ -39,16 +59,14 @@ public final class MoneyFormatter {
     }
 
     private static DecimalFormat createFormatter() {
-        DecimalFormatSymbols symbols = new DecimalFormatSymbols();
-        symbols.setGroupingSeparator('.');
-        DecimalFormat formatter = new DecimalFormat("#,##0", symbols);
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.US);
+        DecimalFormat formatter = new DecimalFormat("#,##0.##", symbols);
         formatter.setGroupingUsed(true);
         return formatter;
     }
 
     private static DecimalFormat createCompactFormatter() {
-        DecimalFormatSymbols symbols = new DecimalFormatSymbols();
-        symbols.setDecimalSeparator(',');
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.US);
         DecimalFormat formatter = new DecimalFormat("0.##", symbols);
         formatter.setGroupingUsed(false);
         return formatter;

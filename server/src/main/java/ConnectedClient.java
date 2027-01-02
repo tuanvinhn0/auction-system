@@ -517,7 +517,11 @@ public class ConnectedClient implements AuctionObserver {
 
         try {
             if (stillActive) {
-                String msg = "Auto-bid configured successfully: Max " + request.getMaxAmount() + " VND";
+                java.text.DecimalFormat usdFormat = new java.text.DecimalFormat(
+                        "#,##0.##",
+                        java.text.DecimalFormatSymbols.getInstance(java.util.Locale.US));
+                String msg = "Auto-bid configured successfully: Max "
+                        + usdFormat.format(request.getMaxAmount()) + " USD";
                 sendResponse(new SuccessResponse(msg));
             } else {
                 // Even if outbid immediately, send a sentinel code so the client avoids duplicate alerts

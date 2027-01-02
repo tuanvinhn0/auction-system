@@ -335,13 +335,7 @@ public class SellerAuctionManagementController {
     }
 
     private double parseMoney(String text) {
-        String normalized = text == null ? "" : text.trim().replace("VND", "").trim();
-        if (normalized.indexOf('.') != normalized.lastIndexOf('.')) {
-            normalized = normalized.replace(".", "");
-        } else if (normalized.matches("\\d{1,3}\\.\\d{3}")) {
-            normalized = normalized.replace(".", "");
-        }
-        return Double.parseDouble(normalized);
+        return MoneyFormatter.parseUsd(text);
     }
 
     private String formatTime(LocalDateTime time) {

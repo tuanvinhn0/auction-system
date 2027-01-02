@@ -41,7 +41,7 @@ public class SellerAuctionManagementViewController {
         idColumn.setCellValueFactory(cellData -> new SimpleStringProperty(displayId(cellData.getValue())));
         itemColumn.setCellValueFactory(cellData -> new SimpleStringProperty(itemName(cellData.getValue())));
         priceColumn.setCellValueFactory(cellData -> new SimpleStringProperty(
-                MoneyFormatter.formatVnd(cellData.getValue().currentAmount())));
+                MoneyFormatter.formatUsd(cellData.getValue().currentAmount())));
         timeColumn.setCellValueFactory(cellData -> new SimpleStringProperty(timeText(cellData.getValue().auction())));
         statusColumn.setCellValueFactory(cellData -> new SimpleStringProperty(
                 cellData.getValue().auction().getStatus().toString()

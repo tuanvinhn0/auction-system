@@ -38,7 +38,7 @@
             <ComboBox fx:id="categoryComboBox" styleClass="dashboard-combo" prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             
             <Label text="Starting Price:" styleClass="detail-label" GridPane.rowIndex="2" />
-            <TextField fx:id="priceField" styleClass="dashboard-input" prefHeight="40.0" promptText="Enter numeric price (VND)..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <TextField fx:id="priceField" styleClass="dashboard-input" prefHeight="40.0" promptText="Enter numeric price (USD)..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
             
             <Label text="Description:" styleClass="detail-label" GridPane.rowIndex="3" />
             <TextArea fx:id="descriptionArea" prefHeight="100.0" prefRowCount="4" promptText="Enter detailed item description..." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3" />
