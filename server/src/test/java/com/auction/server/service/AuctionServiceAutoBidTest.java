@@ -100,6 +100,28 @@ class AuctionServiceAutoBidTest {
   }
 
   @Test
+  void autoBidUsesUsdIncrementTierAtThousandDollarPrice() {
+    long highAuctionId = 9103L;
+    Auction highAuction = new Auction(highAuctionId, highAuctionId + 100L, 1_000.0, 10.0,
+        LocalDateTime.now().minusMinutes(1),
+        LocalDateTime.now().plusHours(1),
+        AuctionStatus.RUNNING);
+    repository.seed(highAuction);
+    service = new AuctionServiceImpl(repository);
+    service.addObserver(observer);
+    clearAutoBid(highAuctionId, AUTO_BIDDER_ID);
+
+    AutoBidManager.getInstance().addAutoBids(new AutoBid(AUTO_BIDDER_ID, highAuctionId, 1_500.0));
+    service.placeBid(highAuctionId, MANUAL_BIDDER_ID, 1_000.0);
+
+    Bid highestBid = service.getAuctionById(highAuctionId).getHighestBid();
+    assertNotNull(highestBid);
+    assertEquals(AUTO_BIDDER_ID, highestBid.getBidderId());
+    assertEquals(1_050.0, highestBid.getAmount(), 0.001);
+    clearAutoBid(highAuctionId, AUTO_BIDDER_ID);
+  }
+
+  @Test
   void triggerAutoBidsDoesNothingForMissingAuction() {
     service.triggerAutoBids(-1L);
 
