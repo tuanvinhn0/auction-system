@@ -471,6 +471,12 @@
     -fx-padding: 4;
 }
 
+.dashboard-table .placeholder .label {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+}
+
 .dashboard-table .column-header-background {
     -fx-background-color: rgba(15, 23, 42, 0.78);
     -fx-background-radius: 14 14 0 0;
