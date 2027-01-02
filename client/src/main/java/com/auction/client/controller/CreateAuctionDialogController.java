@@ -3,6 +3,7 @@ package com.auction.client.controller;
 import com.auction.client.Client;
 import com.auction.client.MainApp;
 import com.auction.client.MoneyFormatter;
+import com.auction.client.ui.MoneyInputFormatter;
 import com.auction.model.Item;
 import com.auction.network.dto.CreateAuctionRequest;
 import com.auction.network.dto.CreateAuctionResponse;
@@ -69,6 +70,7 @@ public class CreateAuctionDialogController {
         itemComboBox.setEditable(false);
         itemComboBox.setPromptText("Select an unassigned item");
         minStepField.setPromptText("Enter minimum bid step");
+        MoneyInputFormatter.install(minStepField);
         enableSpinnerEditing(durationSpinner);
         enableSpinnerEditing(startHourSpinner);
         enableSpinnerEditing(startMinuteSpinner);
@@ -199,7 +201,7 @@ public class CreateAuctionDialogController {
             return null;
         }
         try {
-            double minStep = Double.parseDouble(minStepText);
+            double minStep = MoneyFormatter.parseUsd(minStepText);
             return minStep > 0 ? minStep : null;
         } catch (NumberFormatException e) {
             return null;

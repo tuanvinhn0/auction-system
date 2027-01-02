@@ -8,6 +8,7 @@ import com.auction.model.Electronics;
 import com.auction.model.Item;
 import com.auction.model.Vehicle;
 import com.auction.client.ui.DialogStyleUtil;
+import com.auction.client.ui.MoneyInputFormatter;
 import com.auction.network.dto.DeleteItemRequest;
 import com.auction.network.dto.ErrorResponse;
 import com.auction.network.dto.SuccessResponse;
@@ -58,6 +59,7 @@ public class SellerItemManagementController {
     @FXML
     public void initialize() {
         client = MainApp.getGlobalClient();
+        MoneyInputFormatter.install(priceField);
         typeComboBox.getItems().setAll("ELECTRONICS", "VEHICLE", "ART");
         if (itemTable == null) {
             return;

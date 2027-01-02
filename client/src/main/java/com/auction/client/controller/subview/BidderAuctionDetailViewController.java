@@ -1,8 +1,10 @@
 package com.auction.client.controller.subview;
 
+import com.auction.client.MoneyFormatter;
 import com.auction.client.controller.dashboard.DashboardCallbacks;
 import com.auction.client.controller.dashboard.viewmodel.BidHistoryRowViewModel;
 import com.auction.client.controller.dashboard.viewmodel.BidderAuctionDetailViewModel;
+import com.auction.client.ui.MoneyInputFormatter;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -46,6 +48,12 @@ public class BidderAuctionDetailViewController {
     private DashboardCallbacks callbacks;
     private BidderAuctionDetailViewModel viewModel;
     private boolean canPlaceBid;
+
+    @FXML
+    public void initialize() {
+        MoneyInputFormatter.install(bidAmountField);
+        MoneyInputFormatter.install(maxPriceField);
+    }
 
     public void onEnter(DashboardCallbacks callbacks, BidderAuctionDetailViewModel viewModel, boolean canPlaceBid) {
         this.callbacks = callbacks;
@@ -125,7 +133,7 @@ public class BidderAuctionDetailViewController {
             return;
         }
         try {
-            double amount = Double.parseDouble(bidAmountField.getText().trim());
+            double amount = MoneyFormatter.parseUsd(bidAmountField.getText());
             callbacks.onPlaceBidRequested(viewModel.auctionId(), amount);
         } catch (NumberFormatException e) {
             bidAmountField.requestFocus();
@@ -142,7 +150,7 @@ public class BidderAuctionDetailViewController {
             return;
         }
         try {
-            double maxAmount = Double.parseDouble(maxPriceField.getText().trim());
+            double maxAmount = MoneyFormatter.parseUsd(maxPriceField.getText());
             callbacks.onToggleAutoBidRequested(viewModel.auctionId(), maxAmount);
         } catch (NumberFormatException e) {
             maxPriceField.requestFocus();

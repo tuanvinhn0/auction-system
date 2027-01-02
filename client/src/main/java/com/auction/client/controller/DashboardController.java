@@ -1090,6 +1090,7 @@ public class DashboardController {
     private void showOutbidDialog(Long auctionId, double nextBid, String maxAmountStr) {
         javafx.scene.control.TextInputDialog dialog = new javafx.scene.control.TextInputDialog();
         DialogStyleUtil.styleDialog(dialog);
+        com.auction.client.ui.MoneyInputFormatter.install(dialog.getEditor());
         dialog.setTitle("Auto-bid Notification");
         dialog.setHeaderText("Auto-bid Ended!");
         dialog.setContentText("To continue Auto-bid, the minimum required bid is "

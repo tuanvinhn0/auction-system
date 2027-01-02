@@ -2,8 +2,10 @@ package com.auction.client.controller;
 
 import com.auction.client.Client;
 import com.auction.client.MainApp;
+import com.auction.client.MoneyFormatter;
 import com.auction.model.Item;
 import com.auction.client.ui.DialogStyleUtil;
+import com.auction.client.ui.MoneyInputFormatter;
 import com.auction.network.dto.CreateItemRequest;
 import com.auction.network.dto.CreateItemResponse;
 import com.auction.network.dto.ErrorResponse;
@@ -38,6 +40,7 @@ public class CreateItemDialogController {
             categoryComboBox.getItems().addAll("ELECTRONICS", "VEHICLE", "ART");
             categoryComboBox.setValue("ELECTRONICS");
         }
+        MoneyInputFormatter.install(priceField);
     }
 
     public void setOnSuccessCallback(Runnable callback) {
@@ -65,7 +68,7 @@ public class CreateItemDialogController {
         }
 
         try {
-            double price = Double.parseDouble(priceText);
+            double price = MoneyFormatter.parseUsd(priceText);
             if (price <= 0) {
                 errorLabel.setText("Starting price must be greater than 0!");
                 return;
