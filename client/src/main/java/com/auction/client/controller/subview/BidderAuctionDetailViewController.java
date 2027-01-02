@@ -10,6 +10,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -21,6 +22,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 
 public class BidderAuctionDetailViewController {
     private static final int MONEY_TOOLTIP_DELAY_MS = 1000;
@@ -29,6 +31,8 @@ public class BidderAuctionDetailViewController {
     private static final double BID_HISTORY_RIGHT_GROUP_SPACING = 6.0;
     private static final double BID_HISTORY_ROW_SPACING = 10.0;
     private static final double STATUS_BADGE_SPACING = 6.0;
+    private static final double MAX_X_AXIS_TICKS = 6.0;
+    private static final double INTEGER_EPSILON = 1e-6;
 
     @FXML private Label titleLabel;
     @FXML private HBox statusBadgeContainer;
@@ -39,6 +43,8 @@ public class BidderAuctionDetailViewController {
     @FXML private Label startingPriceLabel;
     @FXML private Label productDescriptionLabel;
     @FXML private LineChart<Number, Number> priceBidLineChart;
+    @FXML private NumberAxis bidCountAxis;
+    @FXML private NumberAxis priceAxis;
     @FXML private VBox bidHistoryContainer;
     @FXML private TextField bidAmountField;
     @FXML private TextField maxPriceField;
@@ -53,6 +59,49 @@ public class BidderAuctionDetailViewController {
     public void initialize() {
         MoneyInputFormatter.install(bidAmountField);
         MoneyInputFormatter.install(maxPriceField);
+        configureChartAxes();
+    }
+
+    private void configureChartAxes() {
+        if (bidCountAxis != null) {
+            bidCountAxis.setAutoRanging(false);
+            bidCountAxis.setMinorTickVisible(false);
+            bidCountAxis.setTickLabelFormatter(new StringConverter<>() {
+                @Override
+                public String toString(Number object) {
+                    if (object == null) {
+                        return "";
+                    }
+                    double val = object.doubleValue();
+                    long rounded = Math.round(val);
+                    if (Math.abs(val - rounded) > INTEGER_EPSILON) {
+                        return "";
+                    }
+                    if (rounded == 0) {
+                        return "Start";
+                    }
+                    return "Bid " + rounded;
+                }
+
+                @Override
+                public Number fromString(String string) {
+                    return 0;
+                }
+            });
+        }
+        if (priceAxis != null) {
+            priceAxis.setTickLabelFormatter(new StringConverter<>() {
+                @Override
+                public String toString(Number object) {
+                    return object == null ? "" : MoneyFormatter.format(object.doubleValue());
+                }
+
+                @Override
+                public Number fromString(String string) {
+                    return 0;
+                }
+            });
+        }
     }
 
     public void onEnter(DashboardCallbacks callbacks, BidderAuctionDetailViewModel viewModel, boolean canPlaceBid) {
@@ -159,8 +208,19 @@ public class BidderAuctionDetailViewController {
 
     private void renderChart(BidderAuctionDetailViewModel viewModel) {
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        int maxIndex = 0;
         for (BidderAuctionDetailViewModel.ChartPoint point : viewModel.chartPoints()) {
             series.getData().add(new XYChart.Data<>(point.index(), point.amount()));
+            if (point.index() > maxIndex) {
+                maxIndex = point.index();
+            }
+        }
+        if (bidCountAxis != null) {
+            int upperBound = Math.max(1, maxIndex);
+            int tickUnit = Math.max(1, (int) Math.ceil(upperBound / MAX_X_AXIS_TICKS));
+            bidCountAxis.setLowerBound(0);
+            bidCountAxis.setUpperBound(upperBound);
+            bidCountAxis.setTickUnit(tickUnit);
         }
         priceBidLineChart.getData().setAll(series);
         Platform.runLater(() -> {
@@ -223,7 +283,7 @@ public class BidderAuctionDetailViewController {
             maxPriceField.setDisable(true);
         } else {
             autoBidToggleButton.setText("Enable Auto-bid");
-            autoBidToggleButton.getStyleClass().add("button-secondary");
+            autoBidToggleButton.getStyleClass().add("button-primary");
             maxPriceField.setDisable(false);
         }
     }

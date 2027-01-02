@@ -718,7 +718,7 @@ public class DashboardController {
             return List.of(new BidderAuctionDetailViewModel.ChartPoint(
                     0,
                     auction.getStartingPrice(),
-                    "Bid #0 - Price " + MoneyFormatter.formatUsd(auction.getStartingPrice())
+                    "Starting Price - " + MoneyFormatter.formatUsd(auction.getStartingPrice())
             ));
         }
         List<BidderAuctionDetailViewModel.ChartPoint> points = new ArrayList<>();

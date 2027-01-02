@@ -43,7 +43,7 @@
                                 <Label styleClass="section-title" text="Price History" />
                                 <LineChart fx:id="priceBidLineChart" animated="false" createSymbols="true" legendVisible="false" styleClass="price-bid-line-chart" VBox.vgrow="ALWAYS">
                                     <xAxis>
-                                        <NumberAxis fx:id="bidCountAxis" autoRanging="true" forceZeroInRange="true" label="Bid #" />
+                                        <NumberAxis fx:id="bidCountAxis" autoRanging="false" forceZeroInRange="true" label="Bid Sequence" minorTickVisible="false" />
                                     </xAxis>
                                     <yAxis>
                                         <NumberAxis fx:id="priceAxis" autoRanging="true" forceZeroInRange="false" label="Price (USD)" />
@@ -64,7 +64,7 @@
                                 <Separator />
                                 <Label styleClass="section-title" text="Auto-bid" />
                                 <TextField fx:id="maxPriceField" promptText="Maximum bid..." styleClass="dashboard-input" />
-                                <Button fx:id="autoBidToggleButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleToggleAutoBid" styleClass="button-secondary" text="Enable Auto-bid" />
+                                <Button fx:id="autoBidToggleButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleToggleAutoBid" styleClass="button-primary" text="Enable Auto-bid" />
                             </children>
                         </VBox>
                     </children>
