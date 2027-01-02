@@ -13,6 +13,9 @@
             <children>
                 <Label text="Bid History" styleClass="subview-title" />
                 <TableView fx:id="historyTable" styleClass="dashboard-table" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="idColumn" prefWidth="70.0" styleClass="column-id-center" text="ID" />
                         <TableColumn fx:id="nameColumn" prefWidth="220.0" styleClass="column-name-left" text="Item Name" />

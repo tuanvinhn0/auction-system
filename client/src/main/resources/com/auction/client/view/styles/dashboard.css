@@ -487,7 +487,7 @@
     -fx-background-color: transparent;
     -fx-size: 48px;
     -fx-border-color: transparent transparent rgba(255,255,255,0.08) transparent;
-    -fx-padding: 0 8 0 8;
+    -fx-padding: 0 12 0 12;
     -fx-alignment: CENTER;
 }
 
@@ -502,7 +502,7 @@
 .dashboard-table .table-cell {
     -fx-text-fill: #f8fafc;
     -fx-border-color: transparent;
-    -fx-padding: 10 8 10 8;
+    -fx-padding: 10 12 10 12;
     -fx-font-size: 14px;
     -fx-font-weight: 700;
     -fx-alignment: CENTER-LEFT;
@@ -512,7 +512,11 @@
     -fx-alignment: CENTER-LEFT;
 }
 
-.dashboard-table .column-id-center {
+.dashboard-table .column-id-center,
+.dashboard-table .column-leader-center,
+.dashboard-table .column-time-center,
+.dashboard-table .column-status-center,
+.dashboard-table .column-role-center {
     -fx-alignment: CENTER;
 }
 
@@ -526,13 +530,9 @@
     -fx-alignment: CENTER-LEFT;
 }
 
-.dashboard-table .column-leader-center,
-.dashboard-table .column-time-center,
-.dashboard-table .column-status-center,
-.dashboard-table .column-role-center {
-    -fx-alignment: CENTER;
-}
-
+.dashboard-table .column-header.column-name-left,
+.dashboard-table .column-header.column-description-left,
+.dashboard-table .column-header.column-email-left,
 .dashboard-table .column-name-left .label,
 .dashboard-table .column-description-left .label,
 .dashboard-table .column-email-left .label {
@@ -540,6 +540,18 @@
     -fx-text-alignment: LEFT;
 }
 
+.dashboard-table .column-header.column-money-right,
+.dashboard-table .column-money-right .label {
+    -fx-alignment: CENTER-RIGHT;
+    -fx-text-alignment: RIGHT;
+}
+
+.dashboard-table .column-header.column-id-center,
+.dashboard-table .column-header.column-leader-center,
+.dashboard-table .column-header.column-time-center,
+.dashboard-table .column-header.column-status-center,
+.dashboard-table .column-header.column-role-center,
+.dashboard-table .column-id-center .label,
 .dashboard-table .column-leader-center .label,
 .dashboard-table .column-time-center .label,
 .dashboard-table .column-status-center .label,
